@@ -127,7 +127,9 @@ textarea{flex:1;min-width:0;background:none;border:none;outline:none;color:var(-
   <button id="pGal">🖼️ गैलरी से फ़ोटो</button>
   <button id="pCam">📷 कैमरा खोलें</button>
   <button id="pFile">📄 फ़ाइल (फ़ोटो या PDF)</button>
+  <button id="pQr">🔳 QR कोड पढ़ें</button>
 </div>
+<input type="file" id="fQr" accept="image/*" capture="environment" hidden>
 <input type="file" id="fGal" accept="image/*" hidden>
 <input type="file" id="fCam" accept="image/*" capture="environment" hidden>
 <input type="file" id="fFile" accept="image/*,application/pdf" hidden>
@@ -309,7 +311,7 @@ function code(){for(var i=0;i<LANGS.length;i++)if(LANGS[i][0]===lang)return LANG
 
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
 function fmt1(s){var h=esc(s);h=h.replace(/[*][*]([^*]+)[*][*]/g,'<b>$1</b>');return h.replace(/^[ ]*[#]+[ ]*/gm,'').replace(/^[ ]*[*][ ]+/gm,'• ').replace(/[*_`]/g,'')}
-function fmt(s){s=String(s);var re=/https?:\/\/[^\s<>"')\]]+/g,out='',last=0,m;while((m=re.exec(s))){var u=m[0].replace(/[.,;:!?]+$/,'');out+=fmt1(s.slice(last,m.index));var lb=/google\.[a-z.]+\/maps|maps\.app\.goo|goo\.gl\/maps/.test(u)?'📍 Google Map पर देखें':'🔗 '+u.replace(/^https?:\/\/(www\.)?/,'').split('/')[0];out+='<a class="lnk" href="'+esc(u)+'" target="_blank" rel="noopener">'+lb+'</a>';last=m.index+u.length;re.lastIndex=last}return out+fmt1(s.slice(last))}
+function fmt(s){s=String(s);var re=/https?:\/\/[^\s<>"')\]]+/g,out='',last=0,m;while((m=re.exec(s))){var u=m[0].replace(/[.,;:!?]+$/,'');out+=fmt1(s.slice(last,m.index));var lb=/google\.[a-z.]+\/maps|maps\.app\.goo|goo\.gl\/maps/.test(u)?'📍 Google Map पर देखें':/calendar\.google\.com/.test(u)?'⏰ याद दिलाने के लिए जोड़ें':'🔗 '+u.replace(/^https?:\/\/(www\.)?/,'').split('/')[0];out+='<a class="lnk" href="'+esc(u)+'" target="_blank" rel="noopener">'+lb+'</a>';last=m.index+u.length;re.lastIndex=last}return out+fmt1(s.slice(last))}
 function plain(s){return String(s).replace(/https?:\/\/\S+/g,' ').replace(/[*#_`>|]/g,' ').replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu,'')}
 function scroll(){chat.scrollTop=chat.scrollHeight}
 function addSay(b,text){var w=document.createElement('div');w.className='acts';
@@ -372,6 +374,10 @@ function takeFile(f){
 }
 function showPrev(){var p=$('prev');p.style.display='flex';$('prevImg').style.display=att.thumb?'block':'none';if(att.thumb)$('prevImg').src=att.thumb;$('prevEd').style.display=att.thumb?'inline-block':'none';$('prevName').textContent=att.thumb?'फ़ोटो जुड़ गई, अब सवाल लिखिए':'📄 '+att.name;grow();inp.focus()}
 $('prevX').onclick=function(){att=null;$('prev').style.display='none';grow()};
+
+/* QR code (free, on the phone) */
+$('pQr').onclick=function(){pop.classList.remove('show');if(!('BarcodeDetector' in window)){alert('इस फ़ोन के ब्राउज़र में QR पढ़ने की सुविधा नहीं है। Chrome को अपडेट करके देखिए।');return}$('fQr').click()};
+$('fQr').onchange=function(){var f=this.files[0];this.value='';if(!f)return;createImageBitmap(f).then(function(bm){return new BarcodeDetector().detect(bm)}).then(function(c){if(!c.length){alert('फ़ोटो में कोई QR कोड नहीं मिला। पास से साफ़ फ़ोटो लीजिए।');return}var v=c[0].rawValue||'';if(!hist.length)log.innerHTML='';var b=document.createElement('div');b.className='m a';b.innerHTML='<div class="b"></div>';var s=/^upi:/i.test(v)?'⚠️ यह पैसे भेजने (UPI) का QR है। किसे भेज रहे हैं, पक्का करके ही आगे बढ़ें।\n':/^https?:/i.test(v)?'🔗 यह एक लिंक है। अनजान लिंक पर सोच-समझकर जाएँ।\n':'';b.firstChild.innerHTML=fmt('🔳 QR कोड में लिखा है:\n'+s+v);log.appendChild(b);scroll()}).catch(function(){alert('QR कोड नहीं पढ़ पाया, दोबारा कोशिश कीजिए।')})};
 
 /* photo editor (on the phone, free) */
 var E={im:null,rot:0,flip:false,bw:false,crop:null,cropMode:false,sel:null};
