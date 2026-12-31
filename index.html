@@ -1154,7 +1154,7 @@ function cardDraw(cv,o){var W=1080,H=o.tall?1920:1080,c=cv.getContext('2d');cv.w
   c.fillStyle=ink;c.shadowColor='rgba(0,0,0,'+(light?0:.5)+')';c.shadowBlur=8;var yy=py+20+fs*1.1;ml.forEach(function(x){c.fillText(x,W/2,yy);yy+=lh});
   if(o.from){var fz=52;c.font='700 '+fz+'px '+F;var ft='— '+o.from;while(c.measureText(ft).width>bw&&fz>28){fz-=2;c.font='700 '+fz+'px '+F}var fy=Math.min(bot+20,yy+60),fw=c.measureText(ft).width+60;c.shadowBlur=0;c.fillStyle=light?'rgba(255,255,255,.6)':'rgba(0,0,0,.4)';c.beginPath();if(c.roundRect)c.roundRect(W/2-fw/2,fy-fz*1.05,fw,fz*1.55,fz*.7);else c.rect(W/2-fw/2,fy-fz*1.05,fw,fz*1.55);c.fill();c.fillStyle=acc;c.fillText(ft,W/2,fy)}
   c.shadowBlur=0;c.font='700 36px '+F;var lt='🤖 मुफ़्त AI साथी: ranbir80.github.io',lw=c.measureText(lt).width+64,lh2=64,ly=H-34-lh2;c.fillStyle='rgba(15,10,25,.72)';c.beginPath();if(c.roundRect)c.roundRect(W/2-lw/2,ly,lw,lh2,32);else c.rect(W/2-lw/2,ly,lw,lh2);c.fill();c.strokeStyle='rgba(255,255,255,.35)';c.lineWidth=2;c.stroke();c.fillStyle='#ffffff';c.textBaseline='middle';c.fillText(lt,W/2,ly+lh2/2+2);c.textBaseline='alphabetic'}
-var CARD_SHARE='🙏 यह कार्ड मैंने Quantum Sathi AI से मुफ़्त बनाया। आप भी बनाइए और हिंदी में AI से बात कीजिए 👉 https://ranbir80.github.io/';
+var CARD_SHARE='🤖 मुफ़्त AI साथी: https://ranbir80.github.io/';
 function cardGuess(t){t=String(t||'');return /साल|new ?year|2027|2028/i.test(t)?0:/जन्म|बर्थ|birthday/i.test(t)?1:/दीवाली|दिवाली|दीपावली|diwali/i.test(t)?2:/होली|holi/i.test(t)?3:/राखी|रक्षा|rakhi/i.test(t)?4:/सालगिरह|anniversary/i.test(t)?5:/सुप्रभात|गुड ?मॉर्निंग|good ?morning/i.test(t)?6:/रात्रि|गुड ?नाइट|good ?night/i.test(t)?7:/धन्यवाद|शुक्रिया|thank/i.test(t)?8:-1}
 function cardAsk(t){return /(तस्वीर|इमेज|फ़ोटो|फोटो|पिक्चर|चित्र|कार्ड|image|photo|picture|pic|card|wallpaper|स्टेटस)/i.test(t)&&(cardGuess(t)>=0||/(शुभकामना|बधाई|मुबारक|wish|greeting|बना|भेज)/i.test(t))}
 function openCard(pre){var st={o:pre>=0?pre:0,bg:0,tall:false,img:null},w=el('div');var oc=CARD_OCC[st.o];st.bg=oc[4];
@@ -1189,7 +1189,7 @@ $('cardBtn').onclick=function(){openCard(-1)};
 function cardChip(t){var w=el('div','m a'),b=el('button','chip','🎉 कार्ड बनाएँ (मुफ़्त)');b.style.borderColor='var(--gold)';b.onclick=function(){openCard(cardGuess(t))};w.appendChild(b);log.appendChild(w);scroll()}
 
 /* auto update */
-var APP_VERSION='29';
+var APP_VERSION='30';
 (function(){
   var ok=('serviceWorker' in navigator)&&/github\.io|netlify\.app|localhost|127\.0\.0\.1/.test(location.hostname),reg=null,hadCtl=!!(navigator.serviceWorker&&navigator.serviceWorker.controller),reloading=false,hard=false;
   function typing(){return !!(inp.value.trim()||busy||listening||att||document.querySelector('#panM.show input:focus,#panM.show textarea:focus,#today input:focus'))}
