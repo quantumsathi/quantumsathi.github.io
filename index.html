@@ -860,7 +860,7 @@ function showToday(){var t=todayBox(),d=new Date();
   var hd=el('div','tdHead'),h=el('b',null,'📅 '+hDate(d)),x=el('button','tdX','✕');x.setAttribute('aria-label','बंद करें');x.onclick=function(){t.style.display='none'};hd.appendChild(h);hd.appendChild(x);t.appendChild(hd);
   var wx=el('div','tdW','⏳ मौसम देख रही हूँ...');wx.id='tdW';t.appendChild(wx);
   var r=el('div','tdBtns'),nb=el('button','chip','📰 आज की खबरें'),pb=el('button','chip','📍 जगह बदलें'),ob=el('button','chip',get('qs_today_off')==='1'?'🔔 रोज़ दिखाएँ':'🔕 रोज़ न दिखाएँ');nb.id='tdNews';ob.id='tdOff';
-  nb.onclick=function(){t.style.display='none';send('आज की 3 सबसे बड़ी खबरें (भारत) बहुत छोटे में बताइए, हर खबर एक लाइन में।')};
+  nb.onclick=function(){t.style.display='none';send('आज ('+hDate(new Date())+') की 3 सबसे बड़ी ताज़ा खबरें (भारत) बहुत छोटे में बताइए, हर खबर एक लाइन में, तारीख के साथ।')};
   pb.onclick=function(){askPlace(wx)};
   ob.onclick=function(){var off=get('qs_today_off')==='1';put('qs_today_off',off?'0':'1');ob.textContent=off?'🔕 रोज़ न दिखाएँ':'🔔 रोज़ दिखाएँ';toast(off?'हर दिन ऐप खोलने पर दिखेगा':'अब अपने आप नहीं दिखेगा। ☰ → 📅 आज का दिन से देख सकते हैं')};
   r.appendChild(nb);r.appendChild(pb);r.appendChild(ob);t.appendChild(r);
