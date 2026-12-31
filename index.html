@@ -197,6 +197,7 @@ textarea{font-size:max(16px,var(--fs,16px))!important}
     <button class="item" id="calcBtn">🧮 कैलकुलेटर</button>
     <button class="item" id="trBtn">🌐 अनुवाद मोड</button>
     <button class="item" id="sosBtn">🆘 ज़रूरी नंबर</button>
+    <button class="item" id="sugBtn">💬 सुझाव दें</button>
     <div class="sub">🔠 अक्षर का आकार</div>
     <div class="row"><button class="opt" id="fsDn">A−</button><button class="opt" id="fsShow" disabled>सामान्य</button><button class="opt" id="fsUp">A+</button></div>
     <div class="sub">🗣️ आवाज़ की गति</div>
@@ -686,6 +687,7 @@ function openBuy(){var d=el('div');
    '<button class="opt on" id="bGo" style="width:100%;margin-top:6px">✅ सवाल चालू करें</button>'+
    '<p id="bMsg" style="font-size:14px;min-height:1em"></p><p id="bLeft" style="font-size:12px;color:var(--muted)"></p>'+
    '<p style="font-size:12px;color:var(--muted)">₹50 = 100 सवाल। ये रोज़ के 100 मुफ़्त सवाल पूरे होने के बाद इस्तेमाल होंगे। पैसे वापस नहीं होंगे। कोई दिक्कत हो तो नीचे बताएँ।</p>'+
+   '<button class="item" id="bSug">💬 सुझाव दें: ₹50 में 100 सवाल कैसा लगा?</button>'+
    '<button class="item" id="bHelp">🆘 भुगतान में दिक्कत?</button>'+
    '<div id="bSup" style="display:none"><p style="font-size:13px">पैसे कट गए पर सवाल नहीं जुड़े, या गलत नंबर डाल दिया? यह फ़ॉर्म भरें, हम जाँचकर जवाब देंगे।</p>'+
    '<input id="sRef" inputmode="numeric" maxlength="20" placeholder="UPI Ref / UTR (अगर पता हो)" style="'+INP+'">'+
@@ -699,6 +701,7 @@ function openBuy(){var d=el('div');
   var q=function(id){return d.querySelector('#'+id)};
   function showLeft(){var pr=get('qs_paidref'),pl=get('qs_paidleft');q('bLeft').textContent=pr&&pl!==null?'अभी बाकी खरीदे सवाल: '+pl:''}showLeft();
   q('bCopy').onclick=function(){try{navigator.clipboard.writeText(UPI_ID);this.textContent='✅ कॉपी हुआ'}catch(e){}};
+  q('bSug').onclick=openSug;
   q('bHelp').onclick=function(){var s=q('bSup');s.style.display=s.style.display==='none'?'block':'none';if(q('bRef').value)q('sRef').value=q('bRef').value};
   q('bGo').onclick=function(){var ref=q('bRef').value.replace(/\D/g,''),m=q('bMsg'),btn=this;
     if(ref.length!==12){m.textContent='❗ UPI Ref 12 अंकों का होता है, दोबारा जाँचें';return}
@@ -716,6 +719,31 @@ function openBuy(){var d=el('div');
      function(){btn.disabled=false;o.textContent='📶 नहीं भेज पाए। इंटरनेट जाँचकर फिर भेजें'})};
 }
 $('buyBtn').onclick=openBuy;
+/* v26: 💬 सुझाव दें (कीमत पर राय) - AI नहीं, सवाल गिनती में नहीं */
+function sugCount(){var k='qs_sug_'+new Date().toDateString(),n=+(get(k)||0);return {k:k,n:n}}
+function openSug(){var d=el('div'),rai='';
+  d.innerHTML='<p><b>₹50 में 100 सवाल — आपको कैसा लगा?</b></p>'+
+   '<div class="row" id="gRai"><button class="opt" data-r="बहुत सही">👍 बहुत सही</button><button class="opt" data-r="महँगा">💸 महँगा</button><button class="opt" data-r="सस्ता">🙂 सस्ता</button></div>'+
+   '<p style="margin-top:10px"><b>आप कितने रुपये में कितने सवाल चाहेंगे?</b></p>'+
+   '<div style="display:flex;gap:8px;align-items:center"><span>₹</span><input id="gAmt" type="number" inputmode="numeric" min="1" max="10000" placeholder="रुपये" style="'+INP+'"><span>में</span><input id="gQ" type="number" inputmode="numeric" min="1" max="100000" placeholder="सवाल" style="'+INP+'"><span>सवाल</span></div>'+
+   '<textarea id="gTxt" maxlength="400" rows="3" placeholder="और कोई सुझाव (अगर चाहें)" style="'+INP+'"></textarea>'+
+   '<input id="gCon" maxlength="80" placeholder="आपका मोबाइल नंबर या ईमेल (अगर चाहें)" style="'+INP+'">'+
+   '<button class="opt on" id="gGo" style="width:100%;margin-top:6px">📨 सुझाव भेजें</button><p id="gOut" style="font-size:14px;min-height:1em"></p>'+
+   '<p style="font-size:12px;color:var(--muted)">आपका सुझाव सीधे Quantum Sathi बनाने वाले तक पहुँचेगा। इससे आपके सवाल कम नहीं होंगे।</p>';
+  panOpen('💬 सुझाव दें',d);
+  var q=function(id){return d.querySelector('#'+id)};
+  Array.prototype.forEach.call(d.querySelectorAll('#gRai .opt'),function(b){b.onclick=function(){rai=b.getAttribute('data-r');Array.prototype.forEach.call(d.querySelectorAll('#gRai .opt'),function(x){x.classList.toggle('on',x===b)})}});
+  q('gGo').onclick=function(){var o=q('gOut'),btn=this,am=q('gAmt').value.replace(/\D/g,'').slice(0,6),qq=q('gQ').value.replace(/\D/g,'').slice(0,7),tx=q('gTxt').value.trim().slice(0,400),con=q('gCon').value.trim().slice(0,80),sc=sugCount();
+    if(!rai&&!am&&!qq&&!tx){o.textContent='❗ कम से कम एक राय चुनें या कुछ लिखें';return}
+    if(sc.n>=3){o.textContent='🙏 आज आप 3 सुझाव भेज चुके हैं। कल फिर भेज सकते हैं।';return}
+    var msg='[सुझाव] राय: '+(rai||'-')+' | '+(am||qq?('₹'+(am||'?')+' में '+(qq||'?')+' सवाल'):'कीमत: -')+' | संदेश: '+(tx||'-')+' | संपर्क: '+(con||'नहीं दिया');
+    btn.disabled=true;o.textContent='⏳ भेज रहे हैं...';
+    call('support',{ref:'',amt:am?('₹'+am):'',when:'सुझाव',contact:con||'नहीं दिया',msg:msg,device:devId()},function(r){btn.disabled=false;
+      if(r&&r.ok){put(sc.k,String(sc.n+1));o.textContent='🙏 धन्यवाद, आपका सुझाव मिल गया';q('gTxt').value='';btn.style.display='none'}
+      else o.textContent='❗ '+((r&&r.text)||'अभी नहीं भेज पाए, थोड़ी देर बाद फिर भेजें')},
+     function(){btn.disabled=false;o.textContent='📶 नहीं भेज पाए। इंटरनेट जाँचकर फिर भेजें'})};
+}
+$('sugBtn').onclick=openSug;
 
 /* 1. calculator: safe parser, no eval */
 function calcEval(src){
@@ -1043,7 +1071,7 @@ function v25Start(){
 }
 
 /* auto update */
-var APP_VERSION='25';
+var APP_VERSION='26';
 (function(){
   var ok=('serviceWorker' in navigator)&&/github\.io|netlify\.app|localhost|127\.0\.0\.1/.test(location.hostname),reg=null,hadCtl=!!(navigator.serviceWorker&&navigator.serviceWorker.controller),reloading=false,hard=false;
   function typing(){return !!(inp.value.trim()||busy||listening||att||document.querySelector('#panM.show input:focus,#panM.show textarea:focus,#today input:focus'))}
