@@ -1,8 +1,11 @@
-const C='qs-v14';const SHELL=['/','/index.html','/manifest.webmanifest','/icon-192.png','/icon-512.png'];
-self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(SHELL)));self.skipWaiting()});
-self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))));self.clients.claim()});
+const C='qs-v15';const SHELL=['/','/index.html','/manifest.webmanifest','/icon-192.png','/icon-512.png'];
+self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(SHELL)).catch(()=>{}));self.skipWaiting()});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
+self.addEventListener('message',e=>{const d=e.data||{};if(d.type==='SKIP_WAITING')self.skipWaiting()});
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin)return;
-e.respondWith(fetch(e.request).then(r=>{const cp=r.clone();caches.open(C).then(c=>c.put(e.request,cp));return r}).catch(()=>caches.match(e.request).then(r=>r||caches.match('/'))))});
+if(u.pathname==='/version.json'||u.pathname==='/sw.js')return;
+const nav=e.request.mode==='navigate'||u.pathname==='/'||u.pathname==='/index.html';
+e.respondWith(fetch(e.request,nav?{cache:'no-cache'}:{}).then(r=>{if(r&&r.ok){const cp=r.clone();caches.open(C).then(c=>c.put(nav?'/':e.request,cp))}return r}).catch(()=>caches.match(nav?'/':e.request).then(r=>r||caches.match('/'))))});
 const T={};
 self.addEventListener('message',e=>{const d=e.data||{};if(d.type!=='rem')return;Object.keys(T).forEach(k=>{clearTimeout(T[k]);delete T[k]});
 (d.list||[]).forEach(r=>{const ms=r.t-Date.now();if(ms>0&&ms<2147000000)T[r.id]=setTimeout(()=>{self.registration.showNotification('⏰ Quantum Sathi याद',{body:r.txt,tag:'qs-'+r.id,icon:'/icon-192.png',badge:'/icon-192.png',vibrate:[200,100,200]})},ms)})});
