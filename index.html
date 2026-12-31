@@ -134,6 +134,8 @@ textarea{font-size:max(16px,var(--fs,16px))!important}
 .pl .pt{white-space:normal;word-break:break-word}
 #qsToast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--gold);color:#1a1300;padding:9px 16px;border-radius:20px;font-size:14px;z-index:70;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90%;text-align:center}
 #qsToast.show{opacity:1}
+#upd{position:fixed;left:8px;right:8px;top:8px;z-index:80;display:none;align-items:center;gap:8px;justify-content:space-between;background:var(--gold);color:#1a1300;border-radius:14px;padding:9px 12px;font-size:14px;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.5);max-width:560px;margin:0 auto}
+#upd button{background:#1a1300;color:var(--gold2);border:none;border-radius:10px;padding:8px 10px;font-size:14px;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -209,6 +211,7 @@ textarea{font-size:max(16px,var(--fs,16px))!important}
       <p>🔒 आपकी बातचीत सिर्फ़ आपके अपने फ़ोन में रहती है। कभी भी अपना पासवर्ड, OTP, PIN, बैंक या आधार नंबर न लिखें।</p>
       <p><b>💳 भुगतान और सहायता:</b> रोज़ 100 सवाल मुफ़्त हैं। उसके बाद ₹50 में 100 और सवाल ले सकते हैं (☰ → 💳 और सवाल खरीदें)। पैसे वापस नहीं होते। भुगतान में कोई दिक्कत हो तो उसी जगह "🆘 भुगतान में दिक्कत?" फ़ॉर्म भरें या ranbirsingh85762@gmail.com पर लिखें।</p>
       <p>Made with ❤️ by Ranbir Singh Chauhan</p>
+      <p style="font-size:12px;color:var(--muted)">संस्करण v<span id="appVer"></span></p>
     </div>
     <button class="item" id="privBtn">🔒 गोपनीयता और नियम (Privacy)</button>
     <button class="item red" id="clearBtn">🗑️ मेरी सारी बातचीत मिटाएँ</button>
@@ -1039,11 +1042,37 @@ function v25Start(){
   var dk=new Date().toDateString();if(get('qs_today_off')!=='1'&&get('qs_today_day')!==dk){put('qs_today_day',dk);try{showToday()}catch(e){}}
 }
 
+/* auto update */
+var APP_VERSION='25';
+(function(){
+  var ok=('serviceWorker' in navigator)&&/github\.io|netlify\.app|localhost|127\.0\.0\.1/.test(location.hostname),reg=null,hadCtl=!!(navigator.serviceWorker&&navigator.serviceWorker.controller),reloading=false,hard=false;
+  function typing(){return !!(inp.value.trim()||busy||listening||att||document.querySelector('#panM.show input:focus,#panM.show textarea:focus,#today input:focus'))}
+  function doReload(){if(reloading)return;reloading=true;location.reload()}
+  function hardReset(){reloading=true;var p=[];try{if(navigator.serviceWorker)p.push(navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.unregister()}))}))}catch(e){}
+    try{if(window.caches)p.push(caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}))}catch(e){}
+    Promise.all(p).catch(function(){}).then(function(){location.replace(location.pathname+'?u='+Date.now())})}
+  function banner(kind){var b=$('upd');if(!b){b=el('div');b.id='upd';b.appendChild(el('span',null,'✨ नया अपडेट आया है'));var x=el('button',null,'🔄 अभी अपडेट करें');x.id='updGo';b.appendChild(x);document.body.appendChild(b)}
+    if(kind==='hard')hard=true;
+    $('updGo').onclick=function(){if(hard){hardReset();return}var w=reg&&reg.waiting;if(w){w.postMessage({type:'SKIP_WAITING'});setTimeout(doReload,3000)}else doReload()};b.style.display='flex'}
+  window.qsUpdBanner=banner;
+  function checkVer(){try{fetch('/version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(j&&+j.v>+APP_VERSION)banner('hard')}).catch(function(){})}catch(e){}}
+  function check(){if(reg){try{reg.update().catch(function(){})}catch(e){}}if(ok)checkVer()}
+  window.qsCheckUpdate=check;
+  if(!ok)return;
+  navigator.serviceWorker.addEventListener('controllerchange',function(){if(!hadCtl){hadCtl=true;return}if(typing())banner('soft');else doReload()});
+  navigator.serviceWorker.register('/sw.js',{updateViaCache:'none'}).then(function(r){reg=r;
+    if(r.waiting&&navigator.serviceWorker.controller)banner('soft');
+    r.addEventListener('updatefound',function(){var n=r.installing;if(!n)return;n.addEventListener('statechange',function(){if(n.state==='installed'&&navigator.serviceWorker.controller){if(typing())banner('soft');else n.postMessage({type:'SKIP_WAITING'})}})});
+    check()}).catch(function(){checkVer()});
+  setInterval(check,30*60*1000);
+  document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')check()});
+})();
+
+$('appVer').textContent=APP_VERSION;
 var dp=null;
 window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();dp=e;$('installBtn').style.display='block'});
 window.addEventListener('appinstalled',function(){$('installBtn').style.display='none'});
 $('installBtn').onclick=function(){sheet.classList.remove('show');if(dp){dp.prompt();dp.userChoice.then(function(){dp=null;$('installBtn').style.display='none'})}};
-if('serviceWorker' in navigator){navigator.serviceWorker.register('/sw.js').catch(function(){})}
 grow();render();setMic();v25Start();
 </script>
 </body>
