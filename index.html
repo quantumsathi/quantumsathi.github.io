@@ -48,6 +48,16 @@ select{background:var(--panel);color:var(--ink);border:1px solid var(--line);bor
 .dots span:nth-child(2){animation-delay:.2s}.dots span:nth-child(3){animation-delay:.4s}
 @keyframes d{0%,100%{opacity:.25}50%{opacity:1}}
 .bar{padding:6px 8px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--bg2)}
+.lnk{display:inline-block;margin:4px 0;padding:6px 12px;border-radius:18px;background:var(--panel);border:1px solid var(--gold);color:var(--gold2);text-decoration:none;font-size:14px}
+#ed{position:fixed;inset:0;background:rgba(3,6,15,.97);z-index:60;display:none;flex-direction:column;align-items:center;padding:10px;gap:8px;overflow:auto}
+#ed canvas{max-width:100%;max-height:52vh;border-radius:8px;touch-action:none;background:#000}
+#ed .row{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:620px}
+#ed button{background:var(--panel);border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:8px 10px;font-size:14px}
+#ed button.on{border-color:var(--gold);color:var(--gold2)}
+#ed label{color:var(--muted);font-size:13px;display:flex;align-items:center;gap:6px;width:100%;max-width:420px}
+#ed input[type=range]{flex:1}
+#ed input[type=text]{flex:1;background:var(--panel);border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:8px}
+#prevEd{border-radius:14px!important;width:auto!important;padding:0 10px}
 #prev{max-width:760px;margin:0 auto 6px;display:none;align-items:center;gap:8px;color:var(--muted);font-size:13px}
 #prev img{width:54px;height:54px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
 #prev button{background:var(--panel);border:1px solid var(--line);color:var(--ink);border-radius:50%;width:28px;height:28px}
@@ -102,7 +112,8 @@ textarea{flex:1;min-width:0;background:none;border:none;outline:none;color:var(-
 <div id="chat"><div class="wrap" id="log"></div></div>
 
 <div class="bar">
-  <div id="prev"><img id="prevImg" alt=""><span id="prevName">फ़ोटो जुड़ गई</span><button id="prevX" aria-label="हटाएँ">✕</button></div>
+  <div id="prev"><img id="prevImg" alt=""><span id="prevName">फ़ोटो जुड़ गई</span><button id="prevEd">✏️ एडिट</button><button id="prevX" aria-label="हटाएँ">✕</button></div>
+<div id="ed"><canvas id="edC"></canvas><div class="row"><button id="eRot">⟳ घुमाएँ</button><button id="eFlip">⇋ उल्टा</button><button id="eCrop">✂️ काटें</button><button id="eBw">⚫ काला-सफ़ेद</button><button id="eReset">↺ पहले जैसा</button></div><label>☀️ रोशनी<input type="range" id="eBr" min="40" max="180" value="100"></label><label>◐ गहराई<input type="range" id="eCo" min="40" max="180" value="100"></label><label>🎨 रंग<input type="range" id="eSa" min="0" max="200" value="100"></label><label>✍️<input type="text" id="eTx" placeholder="फ़ोटो पर लिखें (नीचे दिखेगा)"></label><div class="row"><button id="eSave" class="on">💾 फ़ोन में सेव</button><button id="eUse" class="on">💬 चैट में भेजें</button><button id="eClose">✕ बंद</button></div><p id="eHint" style="color:var(--muted);font-size:12px;margin:0"></p></div>
   <div class="box">
     <button class="btn" id="plus" aria-label="फ़ोटो जोड़ें">+</button>
     <textarea id="inp" rows="1" placeholder="यहाँ लिखिए..."></textarea>
@@ -297,8 +308,9 @@ sel.onchange=function(){lang=sel.value;put(K.lang,lang);if(!hist.length)render()
 function code(){for(var i=0;i<LANGS.length;i++)if(LANGS[i][0]===lang)return LANGS[i][2];return 'hi-IN'}
 
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
-function fmt(s){var h=esc(s);h=h.replace(/[*][*]([^*]+)[*][*]/g,'<b>$1</b>');return h.replace(/^[ ]*[#]+[ ]*/gm,'').replace(/^[ ]*[*][ ]+/gm,'• ').replace(/[*_`]/g,'')}
-function plain(s){return String(s).replace(/[*#_`>|]/g,' ').replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu,'')}
+function fmt1(s){var h=esc(s);h=h.replace(/[*][*]([^*]+)[*][*]/g,'<b>$1</b>');return h.replace(/^[ ]*[#]+[ ]*/gm,'').replace(/^[ ]*[*][ ]+/gm,'• ').replace(/[*_`]/g,'')}
+function fmt(s){s=String(s);var re=/https?:\/\/[^\s<>"')\]]+/g,out='',last=0,m;while((m=re.exec(s))){var u=m[0].replace(/[.,;:!?]+$/,'');out+=fmt1(s.slice(last,m.index));var lb=/google\.[a-z.]+\/maps|maps\.app\.goo|goo\.gl\/maps/.test(u)?'📍 Google Map पर देखें':'🔗 '+u.replace(/^https?:\/\/(www\.)?/,'').split('/')[0];out+='<a class="lnk" href="'+esc(u)+'" target="_blank" rel="noopener">'+lb+'</a>';last=m.index+u.length;re.lastIndex=last}return out+fmt1(s.slice(last))}
+function plain(s){return String(s).replace(/https?:\/\/\S+/g,' ').replace(/[*#_`>|]/g,' ').replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu,'')}
 function scroll(){chat.scrollTop=chat.scrollHeight}
 function addSay(b,text){var w=document.createElement('div');w.className='acts';
   function mk(l,f){var s=document.createElement('button');s.textContent=l;s.onclick=f;w.appendChild(s);return s}
@@ -358,8 +370,37 @@ function takeFile(f){
   var r2=new FileReader();r2.onload=function(){shrink(r2.result,1280,0.85,function(big){if(!big){alert('यह फ़ोटो नहीं खुल पाई, दूसरी चुनिए।');return}
     shrink(big,240,0.7,function(small){att={mime:'image/jpeg',data:big.split(',')[1],thumb:small,name:''};showPrev()})})};r2.readAsDataURL(f);
 }
-function showPrev(){var p=$('prev');p.style.display='flex';$('prevImg').style.display=att.thumb?'block':'none';if(att.thumb)$('prevImg').src=att.thumb;$('prevName').textContent=att.thumb?'फ़ोटो जुड़ गई, अब सवाल लिखिए':'📄 '+att.name;grow();inp.focus()}
+function showPrev(){var p=$('prev');p.style.display='flex';$('prevImg').style.display=att.thumb?'block':'none';if(att.thumb)$('prevImg').src=att.thumb;$('prevEd').style.display=att.thumb?'inline-block':'none';$('prevName').textContent=att.thumb?'फ़ोटो जुड़ गई, अब सवाल लिखिए':'📄 '+att.name;grow();inp.focus()}
 $('prevX').onclick=function(){att=null;$('prev').style.display='none';grow()};
+
+/* photo editor (on the phone, free) */
+var E={im:null,rot:0,flip:false,bw:false,crop:null,cropMode:false,sel:null};
+function edOpen(){if(!att||!att.thumb)return;var im=new Image();im.onload=function(){E.im=im;E.rot=0;E.flip=false;E.bw=false;E.crop=null;E.cropMode=false;['eBr','eCo','eSa'].forEach(function(i){$(i).value=100});$('eTx').value='';$('ed').style.display='flex';edDraw()};im.src='data:image/jpeg;base64,'+att.data}
+function edRender(full){var im=E.im,cw=E.crop?E.crop.w:im.width,ch=E.crop?E.crop.h:im.height,cx=E.crop?E.crop.x:0,cy=E.crop?E.crop.y:0,r=E.rot%180!==0;
+ var c=full||$('edC');c.width=r?ch:cw;c.height=r?cw:ch;var g=c.getContext('2d');g.save();
+ g.filter='brightness('+$('eBr').value+'%) contrast('+$('eCo').value+'%) saturate('+(E.bw?0:$('eSa').value)+'%)';
+ g.translate(c.width/2,c.height/2);g.rotate(E.rot*Math.PI/180);if(E.flip)g.scale(-1,1);g.drawImage(im,cx,cy,cw,ch,-cw/2,-ch/2,cw,ch);g.restore();
+ var tx=$('eTx').value.trim();if(tx){var fs=Math.max(18,Math.round(c.width/16));g.font='bold '+fs+'px "Noto Sans Devanagari",sans-serif';g.textAlign='center';g.lineWidth=Math.max(3,fs/7);g.strokeStyle='rgba(0,0,0,.85)';g.fillStyle='#fff';g.strokeText(tx,c.width/2,c.height-fs*0.8,c.width*0.95);g.fillText(tx,c.width/2,c.height-fs*0.8,c.width*0.95)}
+ return c}
+function edDraw(){var c=edRender();if(E.cropMode&&E.sel){var g=c.getContext('2d'),s=E.sel;g.fillStyle='rgba(0,0,0,.5)';g.fillRect(0,0,c.width,c.height);g.drawImage(edRender(document.createElement('canvas')),s.x,s.y,s.w,s.h,s.x,s.y,s.w,s.h);g.strokeStyle='#f0cd7a';g.lineWidth=3;g.strokeRect(s.x,s.y,s.w,s.h)}}
+['eBr','eCo','eSa','eTx'].forEach(function(i){$(i).oninput=edDraw});
+$('eRot').onclick=function(){E.rot=(E.rot+90)%360;E.crop=null;edDraw()};
+$('eFlip').onclick=function(){E.flip=!E.flip;edDraw()};
+$('eBw').onclick=function(){E.bw=!E.bw;this.classList.toggle('on',E.bw);edDraw()};
+$('eReset').onclick=function(){edOpen()};
+$('eCrop').onclick=function(){if(E.cropMode&&E.sel&&E.sel.w>10&&E.sel.h>10&&E.rot===0&&!E.flip){var s=E.sel,ox=E.crop?E.crop.x:0,oy=E.crop?E.crop.y:0;E.crop={x:ox+s.x,y:oy+s.y,w:s.w,h:s.h}}
+ E.cropMode=!E.cropMode;E.sel=null;this.classList.toggle('on',E.cropMode);this.textContent=E.cropMode?'✔️ कटाई पक्की करें':'✂️ काटें';$('eHint').textContent=E.cropMode?'फ़ोटो पर उँगली से खींचकर हिस्सा चुनिए, फिर "कटाई पक्की करें" दबाइए':'';if(E.cropMode&&(E.rot||E.flip)){E.rot=0;E.flip=false}edDraw()};
+(function(){var c=$('edC'),st=null;function pt(e){var r=c.getBoundingClientRect(),p=e.touches?e.touches[0]:e;return{x:(p.clientX-r.left)*c.width/r.width,y:(p.clientY-r.top)*c.height/r.height}}
+ function down(e){if(!E.cropMode)return;e.preventDefault();st=pt(e)}
+ function move(e){if(!E.cropMode||!st)return;e.preventDefault();var p=pt(e);E.sel={x:Math.max(0,Math.min(st.x,p.x)),y:Math.max(0,Math.min(st.y,p.y)),w:Math.abs(p.x-st.x),h:Math.abs(p.y-st.y)};edDraw()}
+ function up(){st=null}
+ c.addEventListener('mousedown',down);c.addEventListener('mousemove',move);window.addEventListener('mouseup',up);
+ c.addEventListener('touchstart',down,{passive:false});c.addEventListener('touchmove',move,{passive:false});c.addEventListener('touchend',up)})();
+function edOut(){E.cropMode=false;var c=edRender(document.createElement('canvas'));return c.toDataURL('image/jpeg',0.92)}
+$('eSave').onclick=function(){var u=edOut(),a=document.createElement('a');a.href=u;a.download='QuantumSathi-photo-'+Date.now()+'.jpg';document.body.appendChild(a);a.click();a.remove();$('eHint').textContent='✅ फ़ोटो फ़ोन के Download फ़ोल्डर/गैलरी में सेव हो गई।'};
+$('eUse').onclick=function(){var u=edOut();shrink(u,1280,0.85,function(big){shrink(big,240,0.7,function(small){att={mime:'image/jpeg',data:big.split(',')[1],thumb:small,name:''};$('ed').style.display='none';showPrev()})})};
+$('eClose').onclick=function(){$('ed').style.display='none'};
+$('prevEd').onclick=edOpen;
 
 function send(text){
   text=(text||inp.value).trim();if((!text&&!att)||busy)return;
