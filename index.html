@@ -137,6 +137,8 @@ textarea{font-size:max(16px,var(--fs,16px))!important}
 #upd{position:fixed;left:8px;right:8px;top:8px;z-index:80;display:none;align-items:center;gap:8px;justify-content:space-between;background:var(--gold);color:#1a1300;border-radius:14px;padding:9px 12px;font-size:14px;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.5);max-width:560px;margin:0 auto}
 #upd button{background:#1a1300;color:var(--gold2);border:none;border-radius:10px;padding:8px 10px;font-size:14px;white-space:nowrap}
 </style>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;700&display=swap">
 </head>
 <body>
 <div class="top">
@@ -190,6 +192,7 @@ textarea{font-size:max(16px,var(--fs,16px))!important}
     <div class="sub" style="margin-top:12px">🧰 औज़ार</div>
     <button class="item" id="todayBtn">📅 आज का दिन (मौसम)</button>
     <button class="item" id="nearBtn">📍 मेरे पास (अस्पताल, ATM...)</button>
+    <button class="item" id="cardBtn">🎉 शुभकामना कार्ड बनाओ</button>
     <button class="item" id="letterBtn">📝 अर्ज़ी/पत्र बनाओ</button>
     <button class="item" id="scBtn">⭐ मेरे शॉर्टकट</button>
     <button class="item" id="remBtn">⏰ याद दिलाएँ</button>
@@ -527,6 +530,7 @@ function send(text,opt){opt=opt||{};
   } else if(lang!=='Hindi'){
     last.text=last.text+'\n\n(Instruction: Reply ONLY in '+lang+' ('+nm+')'+(DIALECT[lang]?' — '+DIALECT[lang]:'')+'. The user chose this language in the menu. '+(/Jaunsari|Garhwali|Kumaoni|Pahari|Bhojpuri|Maithili|Rajasthani|Haryanvi|Dogri|Kashmiri|Konkani|Sindhi|Tibetan/.test(lang)?'Use only words of this boli you are sure of; where unsure use simple Hindi words instead of inventing.':'Write naturally in it, using simple everyday words of that language.')+' If the user teaches a word with its Hindi meaning, thank them and add the [[SIKHA: hindi = word]] line as instructed.'+' Address the user respectfully and do not assume their gender.)';
   } else if(/[\u0900-\u097F]/.test(text)){last.text=last.text+'\n\n(निर्देश: जवाब केवल देवनागरी लिपि में, शुद्ध और सरल हिंदी में दें। रोमन अक्षरों में हिंदी न लिखें। मेरे लिए "आप कर सकते हैं / करें" लिखें, "आप कर सकती हैं" नहीं।)'}
+  var wantCard=!opt.hidden&&!tr.on&&cardAsk(text);if(wantCard)last.text=last.text+'\n\n(Note: You cannot create or draw pictures/images. Do not say you are making an image. Write a short, warm greeting text for this occasion, and say in one line that the user can tap the "🎉 कार्ड बनाएँ" button below to make a free picture card with this message.)';
   var rules='(जरूरी: उपयोगकर्ता को हमेशा आदर से "आप" कहें और उनके लिए "कर सकते हैं, करें" जैसे सामान्य रूप लिखें, उनका लिंग अपने आप न मानें। सिर्फ़ अपने लिए '+(voice==='male'?'पुल्लिंग (करता हूँ, सकता हूँ)':'स्त्रीलिंग (करती हूँ, सकती हूँ)')+' रूप लिखें।)';
   var req={history:sh,lang:lang,voice:voice,talk:talking,memory:rules+(memory&&memOn()?'\n'+memory:'')};
   if(a)req.image={mime:a.mime,data:a.data};
@@ -534,7 +538,7 @@ function send(text,opt){opt=opt||{};
   call('ask',req,function(r){
     t.remove();busy=false;setMic();if(r&&r.left!=null&&paid)put('qs_paidleft',String(r.left));
     if(r&&r.nocredit){var ni=hist.lastIndexOf(entry);if(ni>=0){hist.splice(ni,1);save()}buyBubble();return}
-    if(!r.ok){if(!paid)put(dk,Math.max(0,+(get(dk)||1)-1));bubble('model',r.text||'माफ़ कीजिए, अभी जवाब नहीं आ पाया।');retryBtn(entry,a);if(talking)setTimeout(listen,800);return}bubble('model',r.text,null,true);if(paid&&r.left!=null&&r.left<=5){var pn=document.createElement('div');pn.className='m a';pn.innerHTML='<div class="b" style="font-size:12px;opacity:.8"></div>';pn.firstChild.textContent='💳 बाकी खरीदे सवाल: '+r.left;log.appendChild(pn);scroll()}
+    if(!r.ok){if(!paid)put(dk,Math.max(0,+(get(dk)||1)-1));bubble('model',r.text||'माफ़ कीजिए, अभी जवाब नहीं आ पाया।');retryBtn(entry,a);if(talking)setTimeout(listen,800);return}bubble('model',r.text,null,true);if(wantCard)cardChip(text);if(paid&&r.left!=null&&r.left<=5){var pn=document.createElement('div');pn.className='m a';pn.innerHTML='<div class="b" style="font-size:12px;opacity:.8"></div>';pn.firstChild.textContent='💳 बाकी खरीदे सवाल: '+r.left;log.appendChild(pn);scroll()}
     if(r.ok&&r.learned&&r.learned.length){var lm=document.createElement('div');lm.className='m a';lm.innerHTML='<div class="b" style="font-size:13px;opacity:.85"></div>';lm.firstChild.textContent='📘 याद कर लिया: '+r.learned.map(function(x){return x[0]+' = '+x[1]}).join(', ');log.appendChild(lm);scroll()}
     if(r.ok){var me={role:'model',text:r.text};if(opt.letter)me.letter=1;hist.push(me);save();sinceMem++;if(sinceMem>=6){sinceMem=0;refreshMemory()}}
     if(talking)speak(r.text,function(){if(talking)setTimeout(listen,250)});
@@ -1094,8 +1098,97 @@ function v25Start(){
   var dk=new Date().toDateString();if(get('qs_today_off')!=='1'&&get('qs_today_day')!==dk){put('qs_today_day',dk);try{showToday()}catch(e){}}
 }
 
+/* v28 greeting card maker (all on device) */
+var CARD_OCC=[
+ ['ny','🎆 नया साल',function(){var d=new Date(),y=d.getFullYear()+(d.getMonth()===11?1:0);return 'नया साल '+y+' मुबारक'},'नया साल आपके जीवन में ढेर सारी ख़ुशियाँ, अच्छी सेहत और सफलता लेकर आए। आपके सारे सपने पूरे हों।',3],
+ ['bd','🎂 जन्मदिन','जन्मदिन की हार्दिक शुभकामनाएँ','भगवान आपको लंबी उम्र, अच्छी सेहत और ढेर सारी ख़ुशियाँ दें। आपका हर दिन मुस्कान से भरा रहे।',2],
+ ['dw','🪔 दीवाली','शुभ दीपावली','दीपों का यह पावन त्योहार आपके घर में सुख, समृद्धि और ख़ुशियों का उजाला लेकर आए।',1],
+ ['hl','🎨 होली','होली की हार्दिक शुभकामनाएँ','रंगों का यह त्योहार आपके जीवन को प्यार, ख़ुशी और नए उत्साह के रंगों से भर दे।',5],
+ ['rk','🧵 रक्षाबंधन','रक्षाबंधन की शुभकामनाएँ','भाई-बहन का यह पवित्र प्यार हमेशा ऐसे ही बना रहे। रक्षाबंधन की ढेर सारी बधाई।',8],
+ ['an','💞 शादी की सालगिरह','शादी की सालगिरह मुबारक','आप दोनों का साथ हमेशा प्यार, विश्वास और ख़ुशियों से भरा रहे। सालगिरह की हार्दिक बधाई।',2],
+ ['gm','🌅 सुप्रभात','सुप्रभात','नई सुबह, नई उम्मीदें। आपका आज का दिन मंगलमय और ख़ुशियों से भरा हो।',6],
+ ['gn','🌙 शुभ रात्रि','शुभ रात्रि','आज की सारी थकान भूलकर चैन की नींद सोइए। मीठे सपने आएँ।',7],
+ ['ty','🙏 धन्यवाद','दिल से धन्यवाद','आपकी मदद और प्यार के लिए दिल से आभार। आप जैसे लोग जीवन को सुंदर बनाते हैं।',4],
+ ['own','✍️ अपना संदेश','शुभकामनाएँ','यहाँ अपना संदेश लिखिए।',0]];
+var CARD_BG=['✨ तारों भरी रात','🪔 दीये','🌸 फूल','🎆 आतिशबाज़ी','🏔️ पहाड़ (उत्तराखंड)','🎨 रंग','🌅 सूरज','🌙 चाँद','👑 शाही'];
+function cardRnd(s){return function(){s=(s*9301+49297)%233280;return s/233280}}
+function cardBg(c,W,H,k,img){var r=cardRnd(7+k*13),i,g;
+  function grad(a){g=c.createLinearGradient(0,0,0,H);a.forEach(function(x,j){g.addColorStop(j/(a.length-1),x)});c.fillStyle=g;c.fillRect(0,0,W,H)}
+  function stars(n,col){for(i=0;i<n;i++){c.fillStyle=col||'rgba(255,255,255,'+(.3+r()*.7)+')';c.beginPath();c.arc(r()*W,r()*H*.75,r()*2.6+.6,0,7);c.fill()}}
+  function emo(e,n,sz,y0,y1){c.textAlign='center';c.textBaseline='middle';for(i=0;i<n;i++){c.font=Math.round(sz*(.6+r()*.7))+'px serif';c.globalAlpha=.55+r()*.45;c.fillText(e[i%e.length],r()*W,(y0+r()*(y1-y0))*H)}c.globalAlpha=1}
+  function frame(col){c.strokeStyle=col;c.lineWidth=6;c.strokeRect(28,28,W-56,H-56);c.lineWidth=2;c.strokeRect(44,44,W-88,H-88)}
+  if(img){var s=Math.max(W/img.width,H/img.height),w=img.width*s,h=img.height*s;c.drawImage(img,(W-w)/2,(H-h)/2,w,h);g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'rgba(0,0,0,.45)');g.addColorStop(.4,'rgba(0,0,0,.1)');g.addColorStop(1,'rgba(0,0,0,.6)');c.fillStyle=g;c.fillRect(0,0,W,H);return}
+  if(k===0){grad(['#050a1f','#14245a','#2b1a4a']);stars(220);frame('rgba(240,205,122,.7)')}
+  else if(k===1){grad(['#3a0610','#7a1a12','#c2541b']);for(i=0;i<60;i++){c.fillStyle='rgba(255,200,90,'+r()*.5+')';c.beginPath();c.arc(r()*W,r()*H,r()*5+1,0,7);c.fill()}
+    var n=5;for(i=0;i<n;i++){var x=W*(i+.5)/n,y=H-120;c.fillStyle='#b5651d';c.beginPath();c.ellipse(x,y,62,26,0,0,Math.PI);c.fill();c.fillStyle='#e08a2e';c.beginPath();c.ellipse(x,y,62,12,0,0,7);c.fill();
+      g=c.createRadialGradient(x,y-40,4,x,y-40,90);g.addColorStop(0,'rgba(255,230,120,.9)');g.addColorStop(1,'rgba(255,150,0,0)');c.fillStyle=g;c.beginPath();c.arc(x,y-40,90,0,7);c.fill();
+      c.fillStyle='#ffd34d';c.beginPath();c.moveTo(x,y-78);c.quadraticCurveTo(x+20,y-30,x,y-10);c.quadraticCurveTo(x-20,y-30,x,y-78);c.fill()}frame('rgba(255,210,120,.8)')}
+  else if(k===2){grad(['#ffe3ec','#ffc2d4','#f7a1c0']);emo(['🌸','🌺','🌼','🌷','💐'],34,90,0,1);frame('rgba(170,40,90,.6)')}
+  else if(k===3){grad(['#02030c','#0b0f2e','#1b1446']);stars(120);for(var f=0;f<7;f++){var fx=W*(.1+r()*.8),fy=H*(.08+r()*.42),cl=['#ffd34d','#ff5d8f','#5df2ff','#9dff6b','#ff9a3d','#c08bff'][f%6],R=90+r()*80;c.strokeStyle=cl;c.lineWidth=4;
+      for(i=0;i<26;i++){var a=i/26*Math.PI*2;c.globalAlpha=.9;c.beginPath();c.moveTo(fx+Math.cos(a)*R*.25,fy+Math.sin(a)*R*.25);c.lineTo(fx+Math.cos(a)*R,fy+Math.sin(a)*R);c.stroke();c.fillStyle=cl;c.beginPath();c.arc(fx+Math.cos(a)*R*1.08,fy+Math.sin(a)*R*1.08,4,0,7);c.fill()}}c.globalAlpha=1}
+  else if(k===4){grad(['#ff9a5a','#ffcf7a','#bfe3ff']);c.fillStyle='rgba(255,240,180,.95)';c.beginPath();c.arc(W*.72,H*.3,90,0,7);c.fill();
+    [['#6f7fa8',.52,.62],['#4a5b84',.6,.7],['#2f4a3a',.7,.8]].forEach(function(L,j){c.fillStyle=L[0];c.beginPath();c.moveTo(0,H);var x=0;c.lineTo(0,H*L[2]);while(x<W){var pw=W*(.15+r()*.2);c.lineTo(x+pw/2,H*(L[1]-r()*.12));if(j===0){}c.lineTo(x+pw,H*L[2]);x+=pw}c.lineTo(W,H);c.fill();
+      if(j===0){c.fillStyle='rgba(255,255,255,.85)'}});
+    c.fillStyle='#1d3326';c.fillRect(0,H*.86,W,H*.14);for(i=0;i<14;i++){var tx=r()*W,ty=H*(.82+r()*.12),th=90+r()*90;c.fillStyle='#163021';c.beginPath();c.moveTo(tx,ty-th);c.lineTo(tx+th*.28,ty);c.lineTo(tx-th*.28,ty);c.fill()}}
+  else if(k===5){grad(['#fff7e6','#ffe9f3','#e9f4ff']);var cols=['#ff3d7f','#ffb100','#00c2a8','#7b3dff','#ff6a00','#18a0fb','#3ddc4f'];for(i=0;i<30;i++){c.fillStyle=cols[i%cols.length];c.globalAlpha=.25+r()*.4;c.beginPath();var sx=r()*W,sy=r()*H,sr=40+r()*120;for(var p=0;p<12;p++){var aa=p/12*Math.PI*2,rr=sr*(.7+r()*.5);c.lineTo(sx+Math.cos(aa)*rr,sy+Math.sin(aa)*rr)}c.fill()}c.globalAlpha=1}
+  else if(k===6){grad(['#ffd86b','#ff9f43','#ff6b6b']);var sy2=H*.28;c.fillStyle='rgba(255,255,255,.25)';for(i=0;i<24;i++){var a2=i/24*Math.PI*2;c.beginPath();c.moveTo(W/2,sy2);c.arc(W/2,sy2,W,a2,a2+.07);c.fill()}c.fillStyle='#fff3c4';c.beginPath();c.arc(W/2,sy2,120,0,7);c.fill();emo(['🐦'],5,50,.1,.45)}
+  else if(k===7){grad(['#020617','#0f1e46','#1e3a6e']);stars(160);c.fillStyle='#fdf4c9';c.beginPath();c.arc(W*.75,H*.18,95,0,7);c.fill();c.fillStyle='#0d1a3e';c.beginPath();c.arc(W*.75+42,H*.18-25,90,0,7);c.fill();emo(['☁️'],4,140,.35,.95)}
+  else{grad(['#2a0a3d','#4b1466','#2a0a3d']);c.strokeStyle='rgba(240,205,122,.35)';c.lineWidth=2;for(i=1;i<14;i++){c.beginPath();c.arc(W/2,H/2,i*70,0,7);c.stroke()}for(i=0;i<36;i++){var a3=i/36*Math.PI*2;c.beginPath();c.ellipse(W/2+Math.cos(a3)*300,H/2+Math.sin(a3)*300,40,14,a3,0,7);c.stroke()}frame('rgba(240,205,122,.85)')}
+}
+function cardWrap(c,t,mw){var out=[];String(t).split('\n').forEach(function(p){var w=p.split(/\s+/).filter(Boolean),l='';if(!w.length){out.push('');return}
+  w.forEach(function(x){var tt=l?l+' '+x:x;if(c.measureText(tt).width>mw&&l){out.push(l);l=x}else l=tt;
+    while(c.measureText(l).width>mw&&l.length>1){var k=l.length-1;while(k>1&&c.measureText(l.slice(0,k)).width>mw)k--;out.push(l.slice(0,k));l=l.slice(k)}});if(l)out.push(l)});return out}
+function cardDraw(cv,o){var W=1080,H=o.tall?1920:1080,c=cv.getContext('2d');cv.width=W;cv.height=H;cardBg(c,W,H,o.bg,o.img);
+  var light=!o.img&&(o.bg===2||o.bg===5||o.bg===4),F='"Noto Sans Devanagari","Nirmala UI","Mangal",sans-serif',ink=light?'#4a0f2a':'#fff8e6',acc=light?'#8a1d4a':'#f0cd7a';
+  c.textAlign='center';c.textBaseline='alphabetic';
+  var bx=110,bw=W-220,top=o.tall?H*.2:H*.15,bot=o.tall?H*.8:H*.84;
+  /* title */
+  var ts=o.tall?104:92;c.font='700 '+ts+'px '+F;var tl=cardWrap(c,o.title,bw);while((tl.length>2||tl.some(function(x){return c.measureText(x).width>bw}))&&ts>50){ts-=4;c.font='700 '+ts+'px '+F;tl=cardWrap(c,o.title,bw)}
+  c.shadowColor='rgba(0,0,0,'+(light?.15:.6)+')';c.shadowBlur=14;c.fillStyle=acc;c.lineJoin='round';c.lineWidth=light?0:10;c.strokeStyle='rgba(50,15,0,.8)';var y=top;tl.forEach(function(x){y+=ts*1.15;if(!light){c.shadowBlur=0;c.strokeText(x,W/2,y);c.shadowBlur=14}c.fillText(x,W/2,y)});
+  y+=ts*.35;c.shadowBlur=0;c.fillStyle=acc;c.fillRect(W/2-120,y,240,5);y+=30;
+  /* message fits */
+  var mtop=y,mh=bot-mtop-(o.from?110:30),fs=o.tall?70:60,ml,lh;
+  for(;fs>=26;fs-=2){c.font='400 '+fs+'px '+F;ml=cardWrap(c,o.msg,bw-60);lh=fs*1.55;if(ml.length*lh<=mh)break}
+  var th=ml.length*lh,py=mtop+Math.max(0,(mh-th)/2)-20;
+  c.fillStyle=light?'rgba(255,255,255,.55)':'rgba(0,0,0,.38)';var rx=bx,ry=py,rw=bw,rh=th+40,rr=30;c.beginPath();c.moveTo(rx+rr,ry);c.arcTo(rx+rw,ry,rx+rw,ry+rh,rr);c.arcTo(rx+rw,ry+rh,rx,ry+rh,rr);c.arcTo(rx,ry+rh,rx,ry,rr);c.arcTo(rx,ry,rx+rw,ry,rr);c.fill();
+  c.fillStyle=ink;c.shadowColor='rgba(0,0,0,'+(light?0:.5)+')';c.shadowBlur=8;var yy=py+20+fs*1.1;ml.forEach(function(x){c.fillText(x,W/2,yy);yy+=lh});
+  if(o.from){var fz=52;c.font='700 '+fz+'px '+F;var ft='— '+o.from;while(c.measureText(ft).width>bw&&fz>28){fz-=2;c.font='700 '+fz+'px '+F}var fy=Math.min(bot+20,yy+60),fw=c.measureText(ft).width+60;c.shadowBlur=0;c.fillStyle=light?'rgba(255,255,255,.6)':'rgba(0,0,0,.4)';c.beginPath();if(c.roundRect)c.roundRect(W/2-fw/2,fy-fz*1.05,fw,fz*1.55,fz*.7);else c.rect(W/2-fw/2,fy-fz*1.05,fw,fz*1.55);c.fill();c.fillStyle=acc;c.fillText(ft,W/2,fy)}
+  c.shadowBlur=0;c.font='400 24px '+F;c.fillStyle=light?'rgba(60,20,40,.55)':'rgba(255,255,255,.5)';c.fillText('Quantum Sathi AI',W/2,H-60)}
+function cardGuess(t){t=String(t||'');return /साल|new ?year|2027|2028/i.test(t)?0:/जन्म|बर्थ|birthday/i.test(t)?1:/दीवाली|दिवाली|दीपावली|diwali/i.test(t)?2:/होली|holi/i.test(t)?3:/राखी|रक्षा|rakhi/i.test(t)?4:/सालगिरह|anniversary/i.test(t)?5:/सुप्रभात|गुड ?मॉर्निंग|good ?morning/i.test(t)?6:/रात्रि|गुड ?नाइट|good ?night/i.test(t)?7:/धन्यवाद|शुक्रिया|thank/i.test(t)?8:-1}
+function cardAsk(t){return /(तस्वीर|इमेज|फ़ोटो|फोटो|पिक्चर|चित्र|कार्ड|image|photo|picture|pic|card|wallpaper|स्टेटस)/i.test(t)&&(cardGuess(t)>=0||/(शुभकामना|बधाई|मुबारक|wish|greeting|बना|भेज)/i.test(t))}
+function openCard(pre){var st={o:pre>=0?pre:0,bg:0,tall:false,img:null},w=el('div');var oc=CARD_OCC[st.o];st.bg=oc[4];
+  var sel=document.createElement('select');sel.style.cssText='width:100%;max-width:100%;font-size:16px;padding:10px;margin:4px 0';CARD_OCC.forEach(function(x,i){var op=document.createElement('option');op.value=i;op.textContent=x[1];sel.appendChild(op)});sel.value=st.o;
+  w.appendChild(el('div','sub','मौका चुनें'));w.appendChild(sel);
+  var cv=document.createElement('canvas');cv.id='cardCv';cv.style.cssText='width:100%;border-radius:12px;margin:8px 0;display:block;background:#000';
+  var szr=el('div','row'),s1=el('button','opt on','⬛ चौकोर'),s2=el('button','opt','📱 स्टेटस (लंबा)');szr.appendChild(s1);szr.appendChild(s2);
+  w.appendChild(cv);w.appendChild(szr);
+  w.appendChild(el('div','sub','पृष्ठभूमि'));var bgr=el('div','tdBtns');CARD_BG.forEach(function(b,i){var x=el('button','chip',b);x.dataset.bg=i;x.onclick=function(){st.img=null;st.bg=i;draw()};bgr.appendChild(x)});
+  var pb=el('button','chip','🖼️ अपनी फ़ोटो');var fi=document.createElement('input');fi.type='file';fi.accept='image/*';fi.hidden=true;fi.id='cardFile';pb.onclick=function(){fi.click()};bgr.appendChild(pb);w.appendChild(bgr);w.appendChild(fi);
+  fi.onchange=function(){var f=fi.files[0];fi.value='';if(!f)return;var u=URL.createObjectURL(f),im=new Image();im.onload=function(){st.img=im;draw()};im.onerror=function(){alert('यह फ़ोटो नहीं खुल पाई, दूसरी चुनिए।')};im.src=u};
+  w.appendChild(el('div','sub','ऊपर का शीर्षक'));var ti=document.createElement('input');ti.maxLength=60;ti.style.cssText=INP;w.appendChild(ti);
+  w.appendChild(el('div','sub','संदेश (बदल सकते हैं)'));var ms=document.createElement('textarea');ms.rows=4;ms.maxLength=400;ms.style.cssText=INP;w.appendChild(ms);
+  w.appendChild(el('div','sub','भेजने वाला (नाम, चाहें तो)'));var fr=document.createElement('input');fr.maxLength=40;fr.placeholder='जैसे: रणबीर सिंह चौहान';fr.style.cssText=INP;fr.value=get('qs_card_from')||'';w.appendChild(fr);
+  var br=el('div','row');br.style.marginTop='10px';var dl=el('button','opt on','📥 डाउनलोड'),sh=el('button','opt','📤 WhatsApp/शेयर');br.appendChild(dl);br.appendChild(sh);w.appendChild(br);var info=el('p','sub','');w.appendChild(info);
+  function fill(){oc=CARD_OCC[st.o];ti.value=typeof oc[2]==='function'?oc[2]():oc[2];ms.value=st.o===CARD_OCC.length-1?'':oc[3];if(!st.img)st.bg=oc[4]}
+  function opts(){return {bg:st.bg,img:st.img,tall:st.tall,title:ti.value.trim()||'शुभकामनाएँ',msg:ms.value.trim()||' ',from:fr.value.trim()}}
+  var tm;function draw(){clearTimeout(tm);tm=setTimeout(function(){cardDraw(cv,opts());[].forEach.call(bgr.children,function(b){b.style.borderColor=(!st.img&&+b.dataset.bg===st.bg)||(st.img&&b===pb)?'var(--gold)':''})},60)}
+  sel.onchange=function(){st.o=+sel.value;fill();draw()};ti.oninput=ms.oninput=draw;fr.oninput=function(){put('qs_card_from',fr.value.trim());draw()};
+  s1.onclick=function(){st.tall=false;s1.classList.add('on');s2.classList.remove('on');draw()};s2.onclick=function(){st.tall=true;s2.classList.add('on');s1.classList.remove('on');draw()};
+  function blob(cb){cardDraw(cv,opts());cv.toBlob(function(b){cb(b)},'image/png')}
+  function fname(){return 'shubhkamna-'+CARD_OCC[st.o][0]+'-'+Date.now().toString(36)+'.png'}
+  function save(b){var u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=fname();document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000)}
+  dl.onclick=function(){blob(function(b){save(b);info.textContent='✅ कार्ड फ़ोन में सेव हो गया (Downloads/गैलरी)।'})};
+  sh.onclick=function(){blob(function(b){var f;try{f=new File([b],fname(),{type:'image/png'})}catch(e){}
+    if(f&&navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:ti.value,text:ti.value}).catch(function(){})}
+    else{save(b);info.textContent='✅ कार्ड डाउनलोड हो गया। अब WhatsApp खोलकर 📎 → गैलरी से यह फ़ोटो भेजें।'}})};
+  fill();panOpen('🎉 शुभकामना कार्ड',w);
+  var go=function(){draw()};try{Promise.all([document.fonts.load('700 60px "Noto Sans Devanagari"','नमस्ते'),document.fonts.load('400 60px "Noto Sans Devanagari"','नमस्ते')]).then(go,go)}catch(e){go()}}
+window.openCard=openCard;
+$('cardBtn').onclick=function(){openCard(-1)};
+function cardChip(t){var w=el('div','m a'),b=el('button','chip','🎉 कार्ड बनाएँ (मुफ़्त)');b.style.borderColor='var(--gold)';b.onclick=function(){openCard(cardGuess(t))};w.appendChild(b);log.appendChild(w);scroll()}
+
 /* auto update */
-var APP_VERSION='27';
+var APP_VERSION='28';
 (function(){
   var ok=('serviceWorker' in navigator)&&/github\.io|netlify\.app|localhost|127\.0\.0\.1/.test(location.hostname),reg=null,hadCtl=!!(navigator.serviceWorker&&navigator.serviceWorker.controller),reloading=false,hard=false;
   function typing(){return !!(inp.value.trim()||busy||listening||att||document.querySelector('#panM.show input:focus,#panM.show textarea:focus,#today input:focus'))}
