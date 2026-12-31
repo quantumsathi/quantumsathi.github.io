@@ -885,7 +885,9 @@ function jfetch(u,opt,ms){opt=opt||{};var c=window.AbortController?new AbortCont
 function geocode(name){return jfetch('https://geocoding-api.open-meteo.com/v1/search?count=1&language=hi&name='+encodeURIComponent(name)).then(function(j){var g=j.results&&j.results[0];if(g)return{name:name,lat:g.latitude,lon:g.longitude};throw 0})
   .catch(function(){return jfetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&accept-language=hi&q='+encodeURIComponent(name)).then(function(a){if(a&&a[0])return{name:name,lat:+a[0].lat,lon:+a[0].lon};throw 0})})}
 function placeFromMem(){var f=memFacts();for(var i=0;i<f.length;i++){var m=f[i].match(/(गाँव|गांव|शहर|जगह|स्थान|रहते|रहती|निवास|village|city|town|place|location)[^:：]{0,20}[:：]\s*([^,।\n;(|]+)/i)||f[i].match(/(?:गाँव|गांव|शहर)\s+([^\s,।]+)/);if(m){var v=(m[2]||m[1]).replace(/\s*(है|हैं|में)\s*$/,'').trim();if(v&&v.length<40)return v}}return ''}
-function getLoc(ok,bad){if(!navigator.geolocation){bad('nosupport');return}navigator.geolocation.getCurrentPosition(function(p){ok(p.coords.latitude,p.coords.longitude)},function(e){bad(e&&e.code===1?'denied':'fail')},{enableHighAccuracy:false,timeout:20000,maximumAge:600000})}
+function getLoc(ok,bad){if(!navigator.geolocation){bad('nosupport');return}
+  function tryOnce(hi,fail){try{navigator.geolocation.getCurrentPosition(function(p){ok(p.coords.latitude,p.coords.longitude)},fail,{enableHighAccuracy:hi,timeout:15000,maximumAge:600000})}catch(x){fail(null)}}
+  tryOnce(false,function(e){if(e&&e.code===1){bad('denied');return}tryOnce(true,function(e2){bad(e2&&e2.code===1?'denied':'fail')})})}
 function todayBox(){var t=$('today');t.innerHTML='';t.style.display='block';return t}
 function showToday(){var t=todayBox(),d=new Date();
   var hd=el('div','tdHead'),h=el('b',null,'📅 '+hDate(d)),x=el('button','tdX','✕');x.setAttribute('aria-label','बंद करें');x.onclick=function(){t.style.display='none'};hd.appendChild(h);hd.appendChild(x);t.appendChild(hd);
@@ -921,29 +923,51 @@ function WWO(c){c=+c;if(c===113)return['☀️','साफ़ आसमान'];
 var NEAR=[['hospital','🏥 अस्पताल','nwr["amenity"~"^(hospital|clinic|doctors)$"]'],['fuel','⛽ पेट्रोल पंप','nwr["amenity"="fuel"]'],['police','👮 थाना','nwr["amenity"="police"]'],['atm','🏧 ATM','nwr["amenity"="atm"];nwr["amenity"="bank"]["atm"="yes"]'],['pharmacy','💊 दवाई की दुकान','nwr["amenity"="pharmacy"];nwr["shop"="chemist"]'],['market','🏪 बाज़ार','nwr["shop"~"^(supermarket|convenience|general|department_store)$"];nwr["amenity"="marketplace"]']];
 var nearLoc=null;
 function kmDist(a,b,c,d){var R=6371,r=Math.PI/180,x=Math.sin((c-a)*r/2),y=Math.sin((d-b)*r/2),h=x*x+Math.cos(a*r)*Math.cos(c*r)*y*y;return 2*R*Math.asin(Math.sqrt(h))}
-var OVP=['https://overpass-api.de/api/interpreter','https://maps.mail.ru/osm/tools/overpass/api/interpreter','https://overpass.private.coffee/api/interpreter','https://overpass.kumi.systems/api/interpreter'];
+var OVP=['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter','https://maps.mail.ru/osm/tools/overpass/api/interpreter'];
 function overpass(q){var body='data='+encodeURIComponent(q),i=0;
-  function next(){var u=OVP[i++];if(!u)return Promise.reject('all');return jfetch(u,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:body},25000).then(function(j){if(!j||!j.elements)throw 0;return j}).catch(next)}
+  function next(){var u=OVP[i++];if(!u)return Promise.reject('all');return jfetch(u,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:body},20000).then(function(j){if(!j||!j.elements)throw 0;return j}).catch(next)}
   return next()}
-function openNear(){var w=el('div');
-  w.appendChild(el('p',null,'फ़ोन की जगह से 10 km के अंदर की ज़रूरी जगहें। आपकी जगह सिर्फ़ खोज के लिए इस्तेमाल होती है, कहीं भेजी या सेव नहीं होती।'));
+function geocodeIN(name){return jfetch('https://geocoding-api.open-meteo.com/v1/search?count=1&language=hi&country=IN&name='+encodeURIComponent(name),{},15000).then(function(j){var g=j.results&&j.results[0];if(g)return{name:name,lat:g.latitude,lon:g.longitude};throw 0})
+  .catch(function(){return jfetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&accept-language=hi&q='+encodeURIComponent(name),{},15000).then(function(a){if(a&&a[0])return{name:name,lat:+a[0].lat,lon:+a[0].lon};throw 0})})}
+var NEAR_DENIED='❗ फ़ोन की Location (GPS) चालू करें। फिर Chrome में ⋮ → Settings → Site settings → Location → ranbir80.github.io → Allow। या नीचे अपनी जगह लिख दें।';
+var nearPending=null,nearBusy=false;
+function nearSaved(){var p=jget('qs_near_place',null);return p&&p.lat!=null?p:null}
+function openNear(){var w=el('div');nearPending=null;nearBusy=false;
+  w.appendChild(el('p',null,'आपकी जगह से 10 km के अंदर की ज़रूरी जगहें (OpenStreetMap से)। जगह सिर्फ़ खोज के लिए इस्तेमाल होती है।'));
   var g=el('div','nearG'),st=el('p','sub'),res=el('div');st.id='nearSt';res.id='nearRes';
-  NEAR.forEach(function(c){var b=el('button','chip',c[1]);b.dataset.k=c[0];b.onclick=function(){findNear(c,st,res)};g.appendChild(b)});
-  w.appendChild(g);w.appendChild(st);w.appendChild(res);panOpen('📍 मेरे पास',w)}
-function findNear(c,st,res){res.innerHTML='';
-  function go(la,lo){st.textContent='⏳ '+c[1]+' खोज रही हूँ...';
+  var lw=el('div'),cur=el('div','sub'),inp=el('input'),r=el('div','tdBtns'),sb=el('button','chip','🔍 खोजें'),gb=el('button','chip','📍 फ़ोन की जगह लें');
+  lw.id='nearLocBox';cur.id='nearCur';inp.id='nearPlace';inp.maxLength=60;inp.placeholder='या अपनी जगह लिखें (गाँव/शहर)';inp.style.cssText=INP;sb.id='nearSearch';gb.id='nearGps';
+  var sp=nearSaved(),tp=jget('qs_place',null);
+  if(sp&&!sp.gps)inp.value=sp.name;else if(tp&&tp.name&&!tp.gps)inp.value=tp.name;
+  function showCur(){var p=nearLoc?nearLoc[2]:'';cur.textContent=nearLoc?'📍 जगह: '+(p||'आपकी जगह'):''}
+  if(!nearLoc&&sp)nearLoc=[sp.lat,sp.lon,sp.name];showCur();
+  var ctx={st:st,res:res,inp:inp,showCur:showCur};
+  function doSearch(){var v=inp.value.trim();if(!v){st.textContent='✍️ पहले अपनी जगह (गाँव/शहर) लिखिए।';inp.focus();return}
+    st.textContent='⏳ "'+v+'" खोज रहे हैं...';geocodeIN(v).then(function(p){nearLoc=[p.lat,p.lon,v];jput('qs_near_place',{name:v,lat:p.lat,lon:p.lon});showCur();
+      if(nearPending){var c=nearPending;nearPending=null;findNear(c,ctx)}else st.textContent='✅ जगह मिल गई: '+v+'। अब ऊपर कोई बटन दबाएँ।'}).catch(function(){st.textContent='❗ यह जगह नहीं मिली। पास का बड़ा कस्बा, शहर या ज़िला लिखिए।';inp.focus()})}
+  sb.onclick=doSearch;inp.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();doSearch()}};
+  gb.onclick=function(){st.textContent='⏳ जगह ढूँढ रहे हैं...';getLoc(function(la,lo){nearLoc=[la,lo,'आपकी जगह (फ़ोन GPS)'];jput('qs_near_place',{name:'आपकी जगह (फ़ोन GPS)',lat:la,lon:lo,gps:1});showCur();if(nearPending){var c=nearPending;nearPending=null;findNear(c,ctx)}else st.textContent='✅ फ़ोन की जगह मिल गई। अब ऊपर कोई बटन दबाएँ।'},function(e){nearFail(e,ctx)})};
+  NEAR.forEach(function(c){var b=el('button','chip',c[1]);b.dataset.k=c[0];b.onclick=function(){findNear(c,ctx)};g.appendChild(b)});
+  r.appendChild(sb);r.appendChild(gb);lw.appendChild(cur);lw.appendChild(inp);lw.appendChild(r);
+  w.appendChild(g);w.appendChild(st);w.appendChild(lw);w.appendChild(res);panOpen('📍 मेरे पास',w)}
+function nearFail(e,ctx){ctx.st.textContent=e==='denied'?NEAR_DENIED:e==='nosupport'?'❗ इस ब्राउज़र में फ़ोन की जगह की सुविधा नहीं है। नीचे अपनी जगह लिख दें।':'❗ जगह नहीं मिल पाई। फ़ोन की Location (GPS) चालू करें, या नीचे अपनी जगह लिख दें।';try{ctx.inp.focus();ctx.inp.scrollIntoView({block:'center'})}catch(x){}}
+function findNear(c,ctx){var st=ctx.st,res=ctx.res;res.innerHTML='';
+  function go(la,lo){st.textContent='⏳ '+c[1]+' खोज रहे हैं...';
     var q='[out:json][timeout:25];('+c[2].split(';').map(function(s){return s+'(around:10000,'+la+','+lo+');'}).join('')+');out center 80;';
     overpass(q).then(function(j){var seen={},items=(j.elements||[]).map(function(e){var lat=e.lat!=null?e.lat:e.center&&e.center.lat,lon=e.lon!=null?e.lon:e.center&&e.center.lon;if(lat==null)return null;var t=e.tags||{};return{n:t['name:hi']||t.name||t['name:en']||'',t:t,lat:lat,lon:lon,d:kmDist(la,lo,lat,lon)}}).filter(function(x){if(!x)return false;var k=x.lat.toFixed(4)+','+x.lon.toFixed(4);if(seen[k])return false;seen[k]=1;return true});
       items.sort(function(a,b){return a.d-b.d});items=items.slice(0,5);
-      if(!items.length){st.textContent='😔 10 km में '+c[1].replace(/^\S+\s/,'')+' नहीं मिला। पास के बड़े कस्बे में पूछें या 🆘 ज़रूरी नंबर देखें।';return}
+      if(!items.length){st.textContent='😔 10 km में '+c[1].replace(/^\S+\s/,'')+' नहीं मिला। पास के बड़े कस्बे का नाम लिखकर खोजें या 🆘 ज़रूरी नंबर देखें।';return}
       st.textContent='✅ सबसे पास के '+items.length+' (OpenStreetMap से, दूरी सीधी लाइन में):';
       items.forEach(function(x){var row=el('div','nearR'),hd=el('div',null),nm=el('b',null,x.n||c[1].replace(/^\S+\s/,'')+' (नाम नहीं लिखा)');hd.appendChild(nm);hd.appendChild(el('span','nearD',' · '+(x.d<1?Math.round(x.d*1000)+' मीटर':x.d.toFixed(1)+' km')));row.appendChild(hd);
         var ad=[x.t['addr:street'],x.t['addr:city']||x.t['addr:village']||x.t['addr:district']].filter(Boolean).join(', ');if(ad)row.appendChild(el('div','sub',ad));if(x.t.phone)row.appendChild(el('div','sub','📞 '+x.t.phone));
         var ln=el('div','tdBtns'),a1=el('a','lnk','📍 Map'),a2=el('a','lnk','🧭 रास्ता');a1.href='https://www.google.com/maps/search/?api=1&query='+x.lat+','+x.lon;a2.href='https://www.google.com/maps/dir/?api=1&destination='+x.lat+','+x.lon;a1.target=a2.target='_blank';a1.rel=a2.rel='noopener';ln.appendChild(a1);ln.appendChild(a2);row.appendChild(ln);res.appendChild(row)})
-    }).catch(function(){st.textContent='📶 अभी खोज नहीं हो पाई (नक्शे की सेवा व्यस्त है)। थोड़ी देर बाद फिर दबाएँ।'})}
+    }).catch(function(){st.textContent='📶 सेवा व्यस्त है, थोड़ी देर बाद फिर दबाएँ।'})}
   if(nearLoc){go(nearLoc[0],nearLoc[1]);return}
-  st.textContent='📍 फ़ोन से जगह की इजाज़त माँग रही हूँ...';
-  getLoc(function(la,lo){nearLoc=[la,lo];go(la,lo)},function(e){st.textContent=e==='denied'?'❗ जगह की इजाज़त नहीं मिली। ऊपर पता-पट्टी में 🔒 दबाकर Location को Allow कीजिए, फिर दोबारा दबाएँ।':e==='nosupport'?'❗ इस ब्राउज़र में जगह की सुविधा नहीं है।':'❗ जगह नहीं मिल पाई। फ़ोन की Location (GPS) चालू करके फिर दबाएँ।'})}
+  nearPending=c;
+  if(nearBusy){st.textContent='⏳ जगह ढूँढ रहे हैं...';return}
+  if(ctx.inp.value.trim()&&!navigator.geolocation){ctx.inp.focus();st.textContent='👇 नीचे "🔍 खोजें" दबाएँ।';return}
+  st.textContent='⏳ जगह ढूँढ रहे हैं...';nearBusy=true;
+  getLoc(function(la,lo){nearBusy=false;nearLoc=[la,lo,'आपकी जगह (फ़ोन GPS)'];jput('qs_near_place',{name:'आपकी जगह (फ़ोन GPS)',lat:la,lon:lo,gps:1});ctx.showCur();var p=nearPending;nearPending=null;findNear(p||c,ctx)},function(e){nearBusy=false;nearFail(e,ctx)})}
 
 /* 4. अर्ज़ी/पत्र बनाओ */
 var LETTERS=[['छुट्टी की अर्ज़ी (स्कूल)','प्रधानाचार्य जी, ','छुट्टी के लिए प्रार्थना पत्र'],['छुट्टी की अर्ज़ी (दफ़्तर)','प्रबंधक महोदय, ','अवकाश के लिए आवेदन'],['ग्राम प्रधान को पत्र','ग्राम प्रधान जी, ग्राम पंचायत ',''],['बैंक को पत्र','शाखा प्रबंधक, ',''],['बिजली/पानी की शिकायत','अधिशासी अभियंता, ','बिजली/पानी की समस्या के संबंध में शिकायत'],['पुलिस शिकायत (सामान्य)','थानाध्यक्ष महोदय, थाना ',''],['नौकरी के लिए आवेदन','','नौकरी के लिए आवेदन पत्र'],['कोई और पत्र','','']];
@@ -1071,7 +1095,7 @@ function v25Start(){
 }
 
 /* auto update */
-var APP_VERSION='26';
+var APP_VERSION='27';
 (function(){
   var ok=('serviceWorker' in navigator)&&/github\.io|netlify\.app|localhost|127\.0\.0\.1/.test(location.hostname),reg=null,hadCtl=!!(navigator.serviceWorker&&navigator.serviceWorker.controller),reloading=false,hard=false;
   function typing(){return !!(inp.value.trim()||busy||listening||att||document.querySelector('#panM.show input:focus,#panM.show textarea:focus,#today input:focus'))}
