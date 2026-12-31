@@ -120,6 +120,20 @@ textarea{font-size:max(16px,var(--fs,16px))!important}
 #trBan button{background:none;border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:4px 8px;font-size:12px}
 .sub{color:var(--muted);font-size:13px;margin-top:8px}
 .acts button{background:none;border:none;color:var(--muted);font-size:13px;padding:0}
+#today{display:none;flex-shrink:0;max-width:760px;width:calc(100% - 20px);margin:8px auto 0;padding:9px 12px;border:1px solid rgba(217,172,79,.45);border-radius:14px;background:var(--panel);font-size:14px;line-height:1.5}
+.tdHead{display:flex;align-items:center;gap:8px}.tdHead b{flex:1;color:var(--gold2)}
+.tdX{background:none;border:1px solid var(--line);color:var(--ink);border-radius:50%;width:28px;height:28px;flex-shrink:0}
+.tdW{margin:4px 0;color:var(--ink)}
+.tdBtns{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.tdBtns .chip{padding:6px 10px;font-size:13px}
+#scBar{display:none;max-width:760px;margin:0 auto 6px;gap:6px;overflow-x:auto;scrollbar-width:none}
+#scBar .chip{white-space:nowrap;padding:6px 11px;font-size:13px;flex-shrink:0}
+.ustar{align-self:flex-end;background:none;border:none;color:var(--muted);font-size:14px;padding:0 6px 4px;opacity:.6}
+.chip.fon{border-color:var(--gold);color:var(--gold2)}
+.nearG{display:flex;flex-wrap:wrap;gap:7px;margin:6px 0}
+.nearR{border-top:1px solid var(--line);padding:9px 2px}.nearR b{color:var(--gold2)}.nearD{color:var(--muted);font-size:13px}
+.pl .pt{white-space:normal;word-break:break-word}
+#qsToast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--gold);color:#1a1300;padding:9px 16px;border-radius:20px;font-size:14px;z-index:70;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90%;text-align:center}
+#qsToast.show{opacity:1}
 </style>
 </head>
 <body>
@@ -130,12 +144,14 @@ textarea{font-size:max(16px,var(--fs,16px))!important}
   <button class="menuBtn" id="menuBtn" aria-label="मेनू">☰ मेनू</button>
 </div>
 
+<div id="today"></div>
 <div id="chat"><div class="wrap" id="log"></div></div>
 
 <div class="bar">
   <div id="prev"><img id="prevImg" alt=""><span id="prevName">फ़ोटो जुड़ गई</span><button id="prevEd">✏️ एडिट</button><button id="prevX" aria-label="हटाएँ">✕</button></div>
 <div id="ed"><canvas id="edC"></canvas><div class="row"><button id="eRot">⟳ घुमाएँ</button><button id="eFlip">⇋ उल्टा</button><button id="eCrop">✂️ काटें</button><button id="eBw">⚫ काला-सफ़ेद</button><button id="eReset">↺ पहले जैसा</button></div><label>☀️ रोशनी<input type="range" id="eBr" min="40" max="180" value="100"></label><label>◐ गहराई<input type="range" id="eCo" min="40" max="180" value="100"></label><label>🎨 रंग<input type="range" id="eSa" min="0" max="200" value="100"></label><label>✍️<input type="text" id="eTx" placeholder="फ़ोटो पर लिखें (नीचे दिखेगा)"></label><div class="row"><button id="eSave" class="on">💾 फ़ोन में सेव</button><button id="eUse" class="on">💬 चैट में भेजें</button><button id="eClose">✕ बंद</button></div><p id="eHint" style="color:var(--muted);font-size:12px;margin:0"></p></div>
   <div id="trBan"><span id="trTxt"></span><button id="trOff">बंद करें</button></div>
+  <div id="scBar"></div>
   <div class="box">
     <button class="btn" id="plus" aria-label="फ़ोटो जोड़ें">+</button>
     <textarea id="inp" rows="1" placeholder="यहाँ लिखिए..."></textarea>
@@ -169,6 +185,13 @@ textarea{font-size:max(16px,var(--fs,16px))!important}
     <button class="item" id="listBtn">🗂️ पुरानी बातचीत</button>
     <button class="item" id="shareAllBtn">📤 पूरी बातचीत शेयर करें</button>
     <button class="item" id="pdfBtn">📄 PDF बनाएँ</button>
+    <div class="sub" style="margin-top:12px">🧰 औज़ार</div>
+    <button class="item" id="todayBtn">📅 आज का दिन (मौसम)</button>
+    <button class="item" id="nearBtn">📍 मेरे पास (अस्पताल, ATM...)</button>
+    <button class="item" id="letterBtn">📝 अर्ज़ी/पत्र बनाओ</button>
+    <button class="item" id="scBtn">⭐ मेरे शॉर्टकट</button>
+    <button class="item" id="remBtn">⏰ याद दिलाएँ</button>
+    <button class="item" id="memBtn">🧠 मुझे क्या याद है</button>
     <button class="item" id="calcBtn">🧮 कैलकुलेटर</button>
     <button class="item" id="trBtn">🌐 अनुवाद मोड</button>
     <button class="item" id="sosBtn">🆘 ज़रूरी नंबर</button>
@@ -372,7 +395,7 @@ function addSay(b,text){var w=document.createElement('div');w.className='acts';
     if(hi>=0){hist[hi].fb=v;save();for(var j=hi-1;j>=0;j--)if(hist[j].role==='user'){q=hist[j].text;break}}
     try{call('feedback',{vote:v,q:String(q).slice(0,300),a:String(text).slice(0,500),lang:lang},function(){},function(){})}catch(e){}}
   for(var i=hist.length-1;i>=0;i--)if(hist[i].role==='model'&&hist[i].text===text){if(hist[i].fb){up.disabled=dn.disabled=true;(hist[i].fb==='up'?up:dn).classList.add('fbon')}break}
-  b.appendChild(w)}
+  if(window.v25Acts)v25Acts(w,text);b.appendChild(w)}
 function bubble(role,text,img,typing){
   var m=document.createElement('div');m.className='m '+(role==='user'?'u':'a');
   var b=document.createElement('div');b.className='b';
@@ -382,6 +405,7 @@ function bubble(role,text,img,typing){
     (function step(){k=Math.min(words.length,k+3);span.innerHTML=fmt(words.slice(0,k).join(''));scroll();if(k<words.length)setTimeout(step,22);else addSay(b,text)})();
   } else {b.innerHTML=fmt(text);addSay(b,text)}
   m.appendChild(b);log.appendChild(m);scroll();
+  if(role==='user'&&text&&window.v25User)v25User(m,text);
 }
 function render(){
   log.innerHTML='';
@@ -408,7 +432,7 @@ function save(){if(hist.length>80)hist.splice(0,hist.length-80);if(!hist.length)
     try{localStorage.setItem(CK,JSON.stringify(chats))}catch(e2){chats.forEach(function(x){x.h.forEach(function(h){delete h.thumb})});put(CK,JSON.stringify(chats))}}}
 function chatTitle(c){for(var i=0;i<c.h.length;i++)if(c.h[i].role==='user')return String(c.h[i].text).replace(/^📄 [^\n]*\n/,'').slice(0,50);return 'बातचीत'}
 
-function grow(){inp.style.height='auto';inp.style.height=Math.min(inp.scrollHeight,120)+'px';sendB.disabled=!(inp.value.trim()||att)}
+function grow(){inp.style.height='auto';inp.style.height=Math.min(inp.scrollHeight,120)+'px';sendB.disabled=!(inp.value.trim()||att);if(window.scUI)scUI()}
 inp.addEventListener('input',grow);
 inp.addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}});
 sendB.onclick=function(){send()};
@@ -466,7 +490,7 @@ $('eUse').onclick=function(){var u=edOut();shrink(u,1280,0.85,function(big){shri
 $('eClose').onclick=function(){$('ed').style.display='none'};
 $('prevEd').onclick=edOpen;
 
-function send(text){
+function send(text,opt){opt=opt||{};
   text=(text||inp.value).trim();if((!text&&!att)||busy)return;
   if(text.toLowerCase()==='malik-kistud-rxqwd'){inp.value='';grow();put('qs_owner','1');if(!hist.length)log.innerHTML='';bubble('model','🙏 मालिक मोड चालू हो गया। इस फ़ोन पर अब सवालों की कोई रोज़ की सीमा नहीं है।');return}
   if(text&&SECRET.test(text)){
@@ -494,13 +518,13 @@ function send(text){
   var sh=hist.slice(-30).map(function(h){return {role:h.role,text:h.text}});
   var last=sh[sh.length-1];
   var nm='';for(var i=0;i<LANGS.length;i++)if(LANGS[i][0]===lang)nm=LANGS[i][1];
-  if(tr.on){var tnm=tr.to;for(var j=0;j<LANGS.length;j++)if(LANGS[j][0]===tr.to)tnm=LANGS[j][0]+' ('+LANGS[j][1]+')';
+  if(opt.hidden){last.text=last.text+'\n\n'+opt.hidden}else if(tr.on){var tnm=tr.to;for(var j=0;j<LANGS.length;j++)if(LANGS[j][0]===tr.to)tnm=LANGS[j][0]+' ('+LANGS[j][1]+')';
     last.text='(Instruction: Only translate the following text into '+tnm+', nothing else. Do not answer, explain or add anything. Write only the translation.'+(DIALECT[tr.to]?' Hints: '+DIALECT[tr.to]:'')+')\n\n'+last.text;
   } else if(lang!=='Hindi'){
     last.text=last.text+'\n\n(Instruction: Reply ONLY in '+lang+' ('+nm+')'+(DIALECT[lang]?' — '+DIALECT[lang]:'')+'. The user chose this language in the menu. '+(/Jaunsari|Garhwali|Kumaoni|Pahari|Bhojpuri|Maithili|Rajasthani|Haryanvi|Dogri|Kashmiri|Konkani|Sindhi|Tibetan/.test(lang)?'Use only words of this boli you are sure of; where unsure use simple Hindi words instead of inventing.':'Write naturally in it, using simple everyday words of that language.')+' If the user teaches a word with its Hindi meaning, thank them and add the [[SIKHA: hindi = word]] line as instructed.'+' Address the user respectfully and do not assume their gender.)';
   } else if(/[\u0900-\u097F]/.test(text)){last.text=last.text+'\n\n(निर्देश: जवाब केवल देवनागरी लिपि में, शुद्ध और सरल हिंदी में दें। रोमन अक्षरों में हिंदी न लिखें। मेरे लिए "आप कर सकते हैं / करें" लिखें, "आप कर सकती हैं" नहीं।)'}
   var rules='(जरूरी: उपयोगकर्ता को हमेशा आदर से "आप" कहें और उनके लिए "कर सकते हैं, करें" जैसे सामान्य रूप लिखें, उनका लिंग अपने आप न मानें। सिर्फ़ अपने लिए '+(voice==='male'?'पुल्लिंग (करता हूँ, सकता हूँ)':'स्त्रीलिंग (करती हूँ, सकती हूँ)')+' रूप लिखें।)';
-  var req={history:sh,lang:lang,voice:voice,talk:talking,memory:rules+(memory?'\n'+memory:'')};
+  var req={history:sh,lang:lang,voice:voice,talk:talking,memory:rules+(memory&&memOn()?'\n'+memory:'')};
   if(a)req.image={mime:a.mime,data:a.data};
   if(paid)req.paid=paid;
   call('ask',req,function(r){
@@ -508,7 +532,7 @@ function send(text){
     if(r&&r.nocredit){var ni=hist.lastIndexOf(entry);if(ni>=0){hist.splice(ni,1);save()}buyBubble();return}
     if(!r.ok){if(!paid)put(dk,Math.max(0,+(get(dk)||1)-1));bubble('model',r.text||'माफ़ कीजिए, अभी जवाब नहीं आ पाया।');retryBtn(entry,a);if(talking)setTimeout(listen,800);return}bubble('model',r.text,null,true);if(paid&&r.left!=null&&r.left<=5){var pn=document.createElement('div');pn.className='m a';pn.innerHTML='<div class="b" style="font-size:12px;opacity:.8"></div>';pn.firstChild.textContent='💳 बाकी खरीदे सवाल: '+r.left;log.appendChild(pn);scroll()}
     if(r.ok&&r.learned&&r.learned.length){var lm=document.createElement('div');lm.className='m a';lm.innerHTML='<div class="b" style="font-size:13px;opacity:.85"></div>';lm.firstChild.textContent='📘 याद कर लिया: '+r.learned.map(function(x){return x[0]+' = '+x[1]}).join(', ');log.appendChild(lm);scroll()}
-    if(r.ok){hist.push({role:'model',text:r.text});save();sinceMem++;if(sinceMem>=6){sinceMem=0;refreshMemory()}}
+    if(r.ok){var me={role:'model',text:r.text};if(opt.letter)me.letter=1;hist.push(me);save();sinceMem++;if(sinceMem>=6){sinceMem=0;refreshMemory()}}
     if(talking)speak(r.text,function(){if(talking)setTimeout(listen,250)});
   },function(){
     t.remove();busy=false;setMic();if(!paid)put(dk,Math.max(0,+(get(dk)||1)-1));bubble('model','माफ़ कीजिए, अभी जवाब नहीं आ पाया। इंटरनेट जाँचकर एक बार फिर भेजिए 🙏');retryBtn(entry,a);
@@ -517,7 +541,6 @@ function send(text){
 }
 function retryBtn(entry,a){var w=document.createElement('div');w.className='m a';var b=document.createElement('button');b.className='chip';b.textContent='🔄 फिर से भेजें';
   b.onclick=function(){w.remove();var i=hist.lastIndexOf(entry);if(i>=0){hist.splice(i,1);save()}if(a)att=a;send(entry.text.replace(/^📄 [^\n]*\n/,''))};w.appendChild(b);log.appendChild(w);scroll()}
-function refreshMemory(){call('memory',{history:hist.slice(-20).map(function(h){return {role:h.role,text:h.text}}),memory:memory},function(r){if(r&&r.ok){memory=r.memory;put(K.mem,memory)}})}
 
 /* voice */
 var FEM=/female|woman|zira|swara|heera|kalpana|lekha|neerja|aditi|veena|samantha|x-hia|x-hic|x-ena|x-enc/i;
@@ -740,16 +763,7 @@ $('calcBtn').onclick=function(){
   d.oninput=live;w.appendChild(g);panOpen('🧮 कैलकुलेटर',w)};
 
 /* 2. old conversations list */
-function openList(){
-  var w=el('div');
-  if(!chats.length){w.appendChild(el('p',null,'अभी कोई पुरानी बातचीत नहीं है।'))}
-  chats.forEach(function(c){var row=el('div','pl'),t=el('button','pt');t.textContent=(c.id===curId?'▶ ':'')+chatTitle(c);
-    var dd=new Date(c.t),sm=el('small',null,dd.getDate()+'/'+(dd.getMonth()+1)+'/'+dd.getFullYear()+'  •  '+c.h.length+' संदेश');t.appendChild(sm);
-    t.onclick=function(){stopTalk();if(hist.length&&curId)save();curId=c.id;put('qs_cur',curId);hist=c.h;panM.classList.remove('show');render()};
-    var del=el('button','pd','🗑️');del.setAttribute('aria-label','मिटाएँ');del.onclick=function(){panM.classList.remove('show');pendingClear='one:'+c.id;warnOpen()};
-    row.appendChild(t);row.appendChild(del);w.appendChild(row)});
-  panOpen('🗂️ पुरानी बातचीत',w)}
-$('listBtn').onclick=openList;
+
 
 /* 3. share whole chat / PDF */
 function chatPlain(){return hist.map(function(h){return (h.role==='user'?'🙋 आप: ':'🤖 Quantum Sathi: ')+String(h.text).replace(/[*][*]/g,'')}).join('\n\n')}
@@ -801,12 +815,236 @@ spUI();
 
 var deferredPrompt=null;
 window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferredPrompt=e});
+/* ===== v25 free features ===== */
+function jget(k,d){try{var v=JSON.parse(get(k));return v==null?d:v}catch(e){return d}}
+function jput(k,v){put(k,JSON.stringify(v))}
+function toast(msg){var t=$('qsToast');if(!t){t=el('div');t.id='qsToast';document.body.appendChild(t)}t.textContent=msg;t.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(function(){t.classList.remove('show')},2200)}
+function note(msg){var m=el('div','m a'),b=el('div','b');b.style.fontSize='14px';b.textContent=msg;m.appendChild(b);log.appendChild(m);scroll()}
+var HDAY=['रविवार','सोमवार','मंगलवार','बुधवार','गुरुवार','शुक्रवार','शनिवार'],HMON=['जनवरी','फ़रवरी','मार्च','अप्रैल','मई','जून','जुलाई','अगस्त','सितंबर','अक्टूबर','नवंबर','दिसंबर'];
+function hDate(d){return HDAY[d.getDay()]+', '+d.getDate()+' '+HMON[d.getMonth()]+' '+d.getFullYear()}
+function hTime(d){var h=d.getHours(),m=d.getMinutes(),p=h>=4&&h<12?'सुबह':h>=12&&h<16?'दोपहर':h>=16&&h<20?'शाम':'रात',h12=h%12||12;return p+' '+h12+(m?':'+(m<10?'0':'')+m:'')+' बजे'}
+function hWhen(t){var d=new Date(t);return d.getDate()+' '+HMON[d.getMonth()]+' '+d.getFullYear()+', '+hTime(d)}
+
+/* 1. पक्की याददाश्त */
+var MEMBAD=/(otp|ओटीपी|\bpin\b|पिन|cvv|password|पासवर्ड|aadha?a?r|आधार|card\s*(no|number)|कार्ड\s*(नंबर|संख्या)|account\s*(no|number)|खाता\s*(नंबर|संख्या)|ifsc|upi\s*pin)/i;
+function memOn(){return get('qs_mem_on')!=='0'}
+function memFacts(){return String(memory||'').split('\n').map(function(s){return s.replace(/^\s*([-*•·]|\d+[.)])\s*/,'').replace(/[*_`#]/g,'').trim()}).filter(function(s){return s&&!MEMBAD.test(s)&&!SECRET.test(s)&&!/\d{6,}/.test(s.replace(/[\s-]/g,''))})}
+function memSet(arr){memory=arr.slice(0,20).join('\n').slice(0,1500);if(memory)put(K.mem,memory);else{try{localStorage.removeItem(K.mem)}catch(e){}}}
+memSet(memFacts());
+function refreshMemory(){if(!memOn())return;call('memory',{history:hist.slice(-20).map(function(h){return {role:h.role,text:h.text}}),memory:memory},function(r){if(r&&r.ok&&memOn()){memory=r.memory;memSet(memFacts())}})}
+function openMem(){var w=el('div');
+  w.appendChild(el('p',null,'ये बातें Quantum Sathi को आपके बारे में याद हैं, ताकि जवाब आपके काम के हों। ये सिर्फ़ आपके फ़ोन में रहती हैं। पासवर्ड, OTP, आधार या कार्ड नंबर कभी याद नहीं रखे जाते।'));
+  var tg=el('div','row'),on=el('button','opt'+(memOn()?' on':''),'✅ याद रखना चालू'),off=el('button','opt'+(memOn()?'':' on'),'⛔ बंद');tg.id='memTg';
+  on.onclick=function(){put('qs_mem_on','1');openMem()};off.onclick=function(){put('qs_mem_on','0');openMem()};tg.appendChild(on);tg.appendChild(off);w.appendChild(tg);
+  var f=memFacts(),ls=el('div');ls.id='memList';
+  if(!f.length)ls.appendChild(el('p','sub','अभी कुछ याद नहीं है। बातचीत करते-करते Quantum Sathi ज़रूरी बातें (नाम, गाँव, पसंद) याद कर लेगी, या नीचे खुद लिखिए।'));
+  f.forEach(function(x,i){var row=el('div','pl'),t=el('div','pt',x),d=el('button','pd','🗑️');d.setAttribute('aria-label','भूल जाओ');
+    d.onclick=function(){var a=memFacts();a.splice(i,1);memSet(a);openMem();toast('🗑️ भूल गई')};row.appendChild(t);row.appendChild(d);ls.appendChild(row)});
+  w.appendChild(ls);
+  var add=el('input');add.id='memAdd';add.maxLength=150;add.placeholder='कुछ याद रखवाएँ, जैसे: मेरा गाँव किस्तूड़ है';add.style.cssText=INP;
+  var ab=el('button','opt on','➕ याद रखो');ab.id='memAddGo';ab.style.width='100%';
+  ab.onclick=function(){var v=add.value.trim();if(!v)return;if(MEMBAD.test(v)||SECRET.test(v)||/\d{6,}/.test(v.replace(/[\s-]/g,''))){toast('🔒 ऐसी निजी जानकारी याद नहीं रखी जाती');return}var a=memFacts();a.push(v);memSet(a);openMem()};
+  w.appendChild(add);w.appendChild(ab);
+  var clr=el('button','item red','🧹 सब भूल जाओ');clr.id='memClr';clr.onclick=function(){if(!memFacts().length)return;if(clr.dataset.sure){memSet([]);openMem();toast('🧹 सब भूल गई')}else{clr.dataset.sure='1';clr.textContent='⚠️ पक्का? दोबारा दबाएँ, सब मिट जाएगा'}};
+  w.appendChild(clr);panOpen('🧠 मुझे क्या याद है',w)}
+
+/* 2. आज का दिन कार्ड (मौसम Open-Meteo से, कोई AI सवाल नहीं) */
+var WMO=function(c){c=+c;if(c===0)return['☀️','साफ़ आसमान'];if(c<=2)return['🌤️','हल्के बादल'];if(c===3)return['☁️','बादल'];if(c<=48)return['🌫️','कोहरा'];if(c<=57)return['🌦️','बूँदाबाँदी'];if(c<=67)return['🌧️','बारिश'];if(c<=77)return['❄️','बर्फ़बारी'];if(c<=82)return['🌧️','बौछारें'];if(c<=86)return['🌨️','बर्फ़ की बौछार'];return['⛈️','आँधी-तूफ़ान']};
+function jfetch(u,opt,ms){opt=opt||{};var c=window.AbortController?new AbortController():null,tm=null;if(c){opt.signal=c.signal;tm=setTimeout(function(){c.abort()},ms||20000)}return fetch(u,opt).then(function(r){if(tm)clearTimeout(tm);if(!r.ok)throw r.status;return r.json()},function(e){if(tm)clearTimeout(tm);throw e})}
+function geocode(name){return jfetch('https://geocoding-api.open-meteo.com/v1/search?count=1&language=hi&name='+encodeURIComponent(name)).then(function(j){var g=j.results&&j.results[0];if(g)return{name:name,lat:g.latitude,lon:g.longitude};throw 0})
+  .catch(function(){return jfetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&accept-language=hi&q='+encodeURIComponent(name)).then(function(a){if(a&&a[0])return{name:name,lat:+a[0].lat,lon:+a[0].lon};throw 0})})}
+function placeFromMem(){var f=memFacts();for(var i=0;i<f.length;i++){var m=f[i].match(/(गाँव|गांव|शहर|जगह|स्थान|रहते|रहती|निवास|village|city|town|place|location)[^:：]{0,20}[:：]\s*([^,।\n;(|]+)/i)||f[i].match(/(?:गाँव|गांव|शहर)\s+([^\s,।]+)/);if(m){var v=(m[2]||m[1]).replace(/\s*(है|हैं|में)\s*$/,'').trim();if(v&&v.length<40)return v}}return ''}
+function getLoc(ok,bad){if(!navigator.geolocation){bad('nosupport');return}navigator.geolocation.getCurrentPosition(function(p){ok(p.coords.latitude,p.coords.longitude)},function(e){bad(e&&e.code===1?'denied':'fail')},{enableHighAccuracy:false,timeout:20000,maximumAge:600000})}
+function todayBox(){var t=$('today');t.innerHTML='';t.style.display='block';return t}
+function showToday(){var t=todayBox(),d=new Date();
+  var hd=el('div','tdHead'),h=el('b',null,'📅 '+hDate(d)),x=el('button','tdX','✕');x.setAttribute('aria-label','बंद करें');x.onclick=function(){t.style.display='none'};hd.appendChild(h);hd.appendChild(x);t.appendChild(hd);
+  var wx=el('div','tdW','⏳ मौसम देख रही हूँ...');wx.id='tdW';t.appendChild(wx);
+  var r=el('div','tdBtns'),nb=el('button','chip','📰 आज की खबरें'),pb=el('button','chip','📍 जगह बदलें'),ob=el('button','chip',get('qs_today_off')==='1'?'🔔 रोज़ दिखाएँ':'🔕 रोज़ न दिखाएँ');nb.id='tdNews';ob.id='tdOff';
+  nb.onclick=function(){t.style.display='none';send('आज की 3 सबसे बड़ी खबरें (भारत) बहुत छोटे में बताइए, हर खबर एक लाइन में।')};
+  pb.onclick=function(){askPlace(wx)};
+  ob.onclick=function(){var off=get('qs_today_off')==='1';put('qs_today_off',off?'0':'1');ob.textContent=off?'🔕 रोज़ न दिखाएँ':'🔔 रोज़ दिखाएँ';toast(off?'हर दिन ऐप खोलने पर दिखेगा':'अब अपने आप नहीं दिखेगा। ☰ → 📅 आज का दिन से देख सकते हैं')};
+  r.appendChild(nb);r.appendChild(pb);r.appendChild(ob);t.appendChild(r);
+  var pl=jget('qs_place',null);
+  if(pl&&pl.lat!=null){weather(pl,wx);return}
+  var mp=placeFromMem();
+  if(mp){geocode(mp).then(function(p){jput('qs_place',p);weather(p,wx)}).catch(function(){askPlace(wx)});return}
+  askPlace(wx)}
+function askPlace(wx){wx.innerHTML='';wx.appendChild(el('div',null,'🌤️ मौसम के लिए आपका शहर/गाँव?'));
+  var i=el('input');i.id='tdPlace';i.maxLength=60;i.placeholder='जैसे: देहरादून';i.style.cssText=INP;
+  var r=el('div','tdBtns'),s=el('button','chip','✅ सेव करें'),g=el('button','chip','📍 फ़ोन की जगह से');s.id='tdSave';g.id='tdGeo';
+  var msg=el('div','sub');
+  s.onclick=function(){var v=i.value.trim();if(!v)return;msg.textContent='⏳ खोज रही हूँ...';geocode(v).then(function(p){jput('qs_place',p);if(memOn()){var a=memFacts().filter(function(x){return !/^जगह\s*:/.test(x)});a.push('जगह: '+v);memSet(a)}weather(p,wx)}).catch(function(){msg.textContent='❗ यह जगह नहीं मिली। पास का बड़ा शहर या ज़िला लिखिए।'})};
+  g.onclick=function(){msg.textContent='⏳ फ़ोन से जगह ले रही हूँ...';getLoc(function(la,lo){var p={name:'आपकी जगह',lat:la,lon:lo,gps:1};jput('qs_place',p);weather(p,wx)},function(e){msg.textContent=e==='denied'?'❗ जगह की इजाज़त नहीं मिली। शहर/गाँव का नाम लिखिए।':'❗ जगह नहीं मिल पाई। शहर/गाँव का नाम लिखिए।'})};
+  r.appendChild(s);r.appendChild(g);wx.appendChild(i);wx.appendChild(r);wx.appendChild(msg)}
+function weather(p,wx){wx.textContent='⏳ '+p.name+' का मौसम...';
+  jfetch('https://api.open-meteo.com/v1/forecast?latitude='+p.lat+'&longitude='+p.lon+'&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=1').then(function(j){
+    var w=WMO(j.current.weather_code),dm=j.daily;
+    wx.textContent=w[0]+' '+p.name+': अभी '+Math.round(j.current.temperature_2m)+'°C, '+w[1]+' · आज '+Math.round(dm.temperature_2m_min[0])+'° से '+Math.round(dm.temperature_2m_max[0])+'°C'+(dm.precipitation_probability_max&&dm.precipitation_probability_max[0]!=null?' · बारिश की संभावना '+dm.precipitation_probability_max[0]+'%':'');
+    wx.dataset.ok='1';
+  }).catch(function(){return jfetch('https://wttr.in/'+(+p.lat).toFixed(4)+','+(+p.lon).toFixed(4)+'?format=j1',{},20000).then(function(j){var c=j.current_condition[0],d=j.weather[0],w=WWO(c.weatherCode),rain=0;(d.hourly||[]).forEach(function(h){rain=Math.max(rain,+h.chanceofrain||0)});
+    wx.textContent=w[0]+' '+p.name+': अभी '+c.temp_C+'°C, '+w[1]+' · आज '+d.mintempC+'° से '+d.maxtempC+'°C · बारिश की संभावना '+rain+'%';wx.dataset.ok='1'})})
+  .catch(function(){wx.textContent='📶 मौसम अभी नहीं मिल पाया। थोड़ी देर बाद देखें।'})}
+function WWO(c){c=+c;if(c===113)return['☀️','साफ़ आसमान'];if(c===116)return['🌤️','हल्के बादल'];if(c===119||c===122)return['☁️','बादल'];if(c===143||c===248||c===260)return['🌫️','कोहरा'];if(c===200||c>=386)return['⛈️','आँधी-तूफ़ान'];if([176,263,266,281,284,293,296,353].indexOf(c)>=0)return['🌦️','हल्की बारिश'];if([299,302,305,308,311,314,356,359].indexOf(c)>=0)return['🌧️','बारिश'];return['❄️','बर्फ़बारी']}
+
+/* 3. मेरे पास (OpenStreetMap, कोई AI नहीं) */
+var NEAR=[['hospital','🏥 अस्पताल','nwr["amenity"~"^(hospital|clinic|doctors)$"]'],['fuel','⛽ पेट्रोल पंप','nwr["amenity"="fuel"]'],['police','👮 थाना','nwr["amenity"="police"]'],['atm','🏧 ATM','nwr["amenity"="atm"];nwr["atm"="yes"]'],['pharmacy','💊 दवाई की दुकान','nwr["amenity"="pharmacy"];nwr["shop"="chemist"]'],['market','🏪 बाज़ार','nwr["shop"~"^(supermarket|convenience|general|department_store)$"];nwr["amenity"="marketplace"]']];
+var nearLoc=null;
+function kmDist(a,b,c,d){var R=6371,r=Math.PI/180,x=Math.sin((c-a)*r/2),y=Math.sin((d-b)*r/2),h=x*x+Math.cos(a*r)*Math.cos(c*r)*y*y;return 2*R*Math.asin(Math.sqrt(h))}
+var OVP=['https://overpass-api.de/api/interpreter','https://maps.mail.ru/osm/tools/overpass/api/interpreter','https://overpass.private.coffee/api/interpreter','https://overpass.kumi.systems/api/interpreter'];
+function overpass(q){var body='data='+encodeURIComponent(q),i=0;
+  function next(){var u=OVP[i++];if(!u)return Promise.reject('all');return jfetch(u,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:body},25000).then(function(j){if(!j||!j.elements)throw 0;return j}).catch(next)}
+  return next()}
+function openNear(){var w=el('div');
+  w.appendChild(el('p',null,'फ़ोन की जगह से 10 km के अंदर की ज़रूरी जगहें। आपकी जगह सिर्फ़ खोज के लिए इस्तेमाल होती है, कहीं भेजी या सेव नहीं होती।'));
+  var g=el('div','nearG'),st=el('p','sub'),res=el('div');st.id='nearSt';res.id='nearRes';
+  NEAR.forEach(function(c){var b=el('button','chip',c[1]);b.dataset.k=c[0];b.onclick=function(){findNear(c,st,res)};g.appendChild(b)});
+  w.appendChild(g);w.appendChild(st);w.appendChild(res);panOpen('📍 मेरे पास',w)}
+function findNear(c,st,res){res.innerHTML='';
+  function go(la,lo){st.textContent='⏳ '+c[1]+' खोज रही हूँ...';
+    var q='[out:json][timeout:25];('+c[2].split(';').map(function(s){return s+'(around:10000,'+la+','+lo+');'}).join('')+');out center 80;';
+    overpass(q).then(function(j){var seen={},items=(j.elements||[]).map(function(e){var lat=e.lat!=null?e.lat:e.center&&e.center.lat,lon=e.lon!=null?e.lon:e.center&&e.center.lon;if(lat==null)return null;var t=e.tags||{};return{n:t['name:hi']||t.name||t['name:en']||'',t:t,lat:lat,lon:lon,d:kmDist(la,lo,lat,lon)}}).filter(function(x){if(!x)return false;var k=x.lat.toFixed(4)+','+x.lon.toFixed(4);if(seen[k])return false;seen[k]=1;return true});
+      items.sort(function(a,b){return a.d-b.d});items=items.slice(0,5);
+      if(!items.length){st.textContent='😔 10 km में '+c[1].replace(/^\S+\s/,'')+' नहीं मिला। पास के बड़े कस्बे में पूछें या 🆘 ज़रूरी नंबर देखें।';return}
+      st.textContent='✅ सबसे पास के '+items.length+' (OpenStreetMap से, दूरी सीधी लाइन में):';
+      items.forEach(function(x){var row=el('div','nearR'),hd=el('div',null),nm=el('b',null,x.n||c[1].replace(/^\S+\s/,'')+' (नाम नहीं लिखा)');hd.appendChild(nm);hd.appendChild(el('span','nearD',' · '+(x.d<1?Math.round(x.d*1000)+' मीटर':x.d.toFixed(1)+' km')));row.appendChild(hd);
+        var ad=[x.t['addr:street'],x.t['addr:city']||x.t['addr:village']||x.t['addr:district']].filter(Boolean).join(', ');if(ad)row.appendChild(el('div','sub',ad));if(x.t.phone)row.appendChild(el('div','sub','📞 '+x.t.phone));
+        var ln=el('div','tdBtns'),a1=el('a','lnk','📍 Map'),a2=el('a','lnk','🧭 रास्ता');a1.href='https://www.google.com/maps/search/?api=1&query='+x.lat+','+x.lon;a2.href='https://www.google.com/maps/dir/?api=1&destination='+x.lat+','+x.lon;a1.target=a2.target='_blank';a1.rel=a2.rel='noopener';ln.appendChild(a1);ln.appendChild(a2);row.appendChild(ln);res.appendChild(row)})
+    }).catch(function(){st.textContent='📶 अभी खोज नहीं हो पाई (नक्शे की सेवा व्यस्त है)। थोड़ी देर बाद फिर दबाएँ।'})}
+  if(nearLoc){go(nearLoc[0],nearLoc[1]);return}
+  st.textContent='📍 फ़ोन से जगह की इजाज़त माँग रही हूँ...';
+  getLoc(function(la,lo){nearLoc=[la,lo];go(la,lo)},function(e){st.textContent=e==='denied'?'❗ जगह की इजाज़त नहीं मिली। ऊपर पता-पट्टी में 🔒 दबाकर Location को Allow कीजिए, फिर दोबारा दबाएँ।':e==='nosupport'?'❗ इस ब्राउज़र में जगह की सुविधा नहीं है।':'❗ जगह नहीं मिल पाई। फ़ोन की Location (GPS) चालू करके फिर दबाएँ।'})}
+
+/* 4. अर्ज़ी/पत्र बनाओ */
+var LETTERS=[['छुट्टी की अर्ज़ी (स्कूल)','प्रधानाचार्य जी, ','छुट्टी के लिए प्रार्थना पत्र'],['छुट्टी की अर्ज़ी (दफ़्तर)','प्रबंधक महोदय, ','अवकाश के लिए आवेदन'],['ग्राम प्रधान को पत्र','ग्राम प्रधान जी, ग्राम पंचायत ',''],['बैंक को पत्र','शाखा प्रबंधक, ',''],['बिजली/पानी की शिकायत','अधिशासी अभियंता, ','बिजली/पानी की समस्या के संबंध में शिकायत'],['पुलिस शिकायत (सामान्य)','थानाध्यक्ष महोदय, थाना ',''],['नौकरी के लिए आवेदन','','नौकरी के लिए आवेदन पत्र'],['कोई और पत्र','','']];
+function todayStr(){var d=new Date();return (d.getDate()<10?'0':'')+d.getDate()+'/'+(d.getMonth()<9?'0':'')+(d.getMonth()+1)+'/'+d.getFullYear()}
+function openLetter(){var w=el('div');w.id='ltForm';
+  var s=document.createElement('select');s.id='ltType';s.style.cssText='width:100%;max-width:100%;font-size:16px;padding:10px;margin:4px 0';LETTERS.forEach(function(l,i){var o=document.createElement('option');o.value=i;o.textContent=l[0];s.appendChild(o)});
+  w.appendChild(el('div','sub','किस तरह का पत्र?'));w.appendChild(s);
+  function fld(id,ph,ta){var e=document.createElement(ta?'textarea':'input');e.id=id;e.placeholder=ph;e.maxLength=ta?800:120;if(ta)e.rows=4;e.style.cssText=INP;w.appendChild(e);return e}
+  var nm=fld('ltName','आपका नाम'),ad=fld('ltAddr','आपका पता / गाँव'),to=fld('ltTo','किसको (जैसे: प्रधानाचार्य जी, राजकीय इंटर कॉलेज ...)'),sb=fld('ltSub','विषय'),bt=fld('ltBody','अपनी बात छोटे में लिखें (जैसे: 3 से 5 जनवरी तक बुखार के कारण छुट्टी चाहिए)',1);
+  var mem=placeFromMem();if(mem)ad.value=mem;
+  function fill(){var l=LETTERS[+s.value];to.value=l[1];sb.value=l[2]}fill();s.onchange=fill;
+  var lr=el('div','row'),hi=el('button','opt on','हिंदी में'),en=el('button','opt','English में'),eng=false;hi.onclick=function(){eng=false;hi.classList.add('on');en.classList.remove('on')};en.onclick=function(){eng=true;en.classList.add('on');hi.classList.remove('on')};en.id='ltEn';lr.appendChild(hi);lr.appendChild(en);w.appendChild(lr);
+  w.appendChild(el('p','sub','तारीख अपने आप लगेगी: '+todayStr()+'। बैंक खाता, आधार जैसे नंबर न लिखें, पत्र बनने के बाद खुद भर लें। यह 1 सवाल गिना जाएगा।'));
+  var go=el('button','opt on','✍️ पत्र बनाओ');go.id='ltGo';go.style.width='100%';var msg=el('p','sub');w.appendChild(go);w.appendChild(msg);
+  go.onclick=function(){if(!bt.value.trim()){msg.textContent='❗ अपनी बात ज़रूर लिखें';return}
+    var l=LETTERS[+s.value],vis='📝 '+l[0]+' बनाइए'+(eng?' (English)':'')+'\nकिसको: '+(to.value.trim()||'-')+'\nविषय: '+(sb.value.trim()||'-')+'\nनाम: '+(nm.value.trim()||'-')+'\nपता: '+(ad.value.trim()||'-')+'\nबात: '+bt.value.trim();
+    var hid=eng?'(Instruction: Using the details above, write one complete, correct, formal letter in simple English with proper format: To, address, Date: '+todayStr()+', Subject, salutation, the matter in 2-3 short paragraphs, thanking line, Yours faithfully/sincerely, name, address. Write ONLY the letter, nothing before or after it, no advice, no markdown symbols like ** or #. Where a detail is missing leave a blank like [ ]; never invent facts.)'
+      :'(निर्देश: ऊपर दी गई जानकारी से एक पूरा, सही और औपचारिक हिंदी पत्र देवनागरी में लिखें, सही ढाँचे में: सेवा में, पद और पता, दिनांक: '+todayStr()+', विषय, संबोधन (महोदय/महोदया), मुख्य बात 2-3 छोटे अनुच्छेदों में, धन्यवाद, प्रार्थी/भवदीय, नाम, पता। सिर्फ़ पत्र लिखें, उससे पहले या बाद में कोई और बात या सलाह नहीं, ** या # जैसे चिह्न नहीं। जो जानकारी नहीं दी गई उसकी जगह [ ] खाली छोड़ें, कुछ भी अपनी ओर से न गढ़ें।)';
+    panM.classList.remove('show');send(vis,{hidden:hid,letter:1})};
+  panOpen('📝 अर्ज़ी/पत्र बनाओ',w)}
+function letterPdf(text){var html='<!DOCTYPE html><html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>पत्र - Quantum Sathi AI</title>'+
+  '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;700&display=swap">'+
+  '<style>body{font-family:"Noto Sans Devanagari","Nirmala UI","Mangal",sans-serif;color:#111;margin:40px;line-height:1.8;font-size:16px}.l{white-space:pre-wrap;word-wrap:break-word}.np{margin:0 0 20px;color:#555}@media print{.np{display:none}body{margin:20mm}}</style></head><body>'+
+  '<p class="np">प्रिंट वाली खिड़की में "Save as PDF" चुनें। <button onclick="window.print()">📄 PDF सेव करें</button></p><div class="l">'+esc(String(text).replace(/[*][*]/g,''))+'</div>'+
+  '<script>window.onload=function(){setTimeout(function(){try{window.print()}catch(e){}},900)}<\/script></body></html>';
+  var w=null;try{w=window.open('','_blank')}catch(e){}if(w){w.document.open();w.document.write(html);w.document.close();return true}
+  var f=document.createElement('iframe');f.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';document.body.appendChild(f);f.contentDocument.open();f.contentDocument.write(html.replace(/<script>[\s\S]*?<\/script>/,''));f.contentDocument.close();
+  setTimeout(function(){try{f.contentWindow.focus();f.contentWindow.print()}catch(e){}setTimeout(function(){f.remove()},60000)},1200);return true}
+
+/* reply action hooks: letter buttons + reminder from calendar link */
+window.v25Acts=function(w,text){var e=null;for(var i=hist.length-1;i>=0;i--)if(hist[i].role==='model'&&hist[i].text===text){e=hist[i];break}
+  function mk(l,f,cls){var s=document.createElement('button');s.textContent=l;s.onclick=f;if(cls)s.className=cls;w.appendChild(s);return s}
+  if(e&&e.letter){mk('📄 PDF',function(){letterPdf(text)},'ltPdf');mk('🟢 WhatsApp पर भेजें',function(){window.open('https://wa.me/?text='+encodeURIComponent(plain(text).replace(/[ \t]+/g,' ').slice(0,3500)),'_blank')},'ltWa')}
+  var cm=String(text).match(/https?:\/\/calendar\.google\.com[^\s<>"')\]]+/);
+  if(cm)mk('⏰ फ़ोन पर भी याद दिलाएँ',function(){openRem(parseCal(cm[0]))},'remFromCal')};
+function parseCal(u){var o={txt:'',t:0};try{var q=new URL(u).searchParams;o.txt=(q.get('text')||'').slice(0,120);var d=(q.get('dates')||'').split('/')[0],m=d.match(/^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})?(Z)?)?/);
+  if(m){o.t=m[7]?Date.UTC(+m[1],m[2]-1,+m[3],+(m[4]||9),+(m[5]||0)):new Date(+m[1],m[2]-1,+m[3],+(m[4]||9),+(m[5]||0)).getTime()}}catch(e){}return o}
+
+/* 5. मेरे शॉर्टकट */
+function scList(){var a=jget('qs_sc',[]);return Array.isArray(a)?a.filter(function(x){return typeof x==='string'&&x}):[]}
+function scSave(a){jput('qs_sc',a.slice(0,20));scUI()}
+function scAdd(t){t=String(t).replace(/^📄 [^\n]*\n/,'').trim().slice(0,300);if(!t)return;var a=scList();if(a.indexOf(t)>=0){toast('⭐ यह पहले से सेव है');return}a.unshift(t);scSave(a);toast('⭐ शॉर्टकट सेव हो गया')}
+window.scUI=function(){var b=$('scBar');if(!b)return;var a=scList();if(inp.value.trim()||!a.length||att){b.style.display='none';return}b.innerHTML='';b.style.display='flex';
+  a.slice(0,4).forEach(function(s){var c=el('button','chip scChip','⭐ '+(s.length>24?s.slice(0,24)+'…':s));c.title=s;c.onclick=function(){send(s)};b.appendChild(c)})};
+window.v25User=function(m,text){if(/^📝 /.test(text))return;var s=el('button','ustar','⭐');s.title='शॉर्टकट में सेव करें';s.setAttribute('aria-label','शॉर्टकट में सेव करें');s.onclick=function(){scAdd(text)};m.insertBefore(s,m.firstChild);
+  var b=m.querySelector('.b'),tm=null;if(!b)return;
+  b.addEventListener('touchstart',function(){tm=setTimeout(function(){tm=null;scAdd(text)},650)},{passive:true});['touchend','touchmove','touchcancel'].forEach(function(ev){b.addEventListener(ev,function(){if(tm){clearTimeout(tm);tm=null}},{passive:true})});
+  b.addEventListener('contextmenu',function(e){e.preventDefault();scAdd(text)})};
+function openSc(){var w=el('div'),a=scList();
+  w.appendChild(el('p','sub','बार-बार पूछे जाने वाले सवाल सेव करें। अपने संदेश के पास ⭐ दबाएँ (या संदेश को देर तक दबाएँ)। सवाल दबाते ही भेज दिया जाएगा।'));
+  if(!a.length)w.appendChild(el('p',null,'अभी कोई शॉर्टकट नहीं है।'));
+  a.forEach(function(s,i){var row=el('div','pl'),t=el('button','pt',s),ed=el('button','pd','✏️'),d=el('button','pd','🗑️');ed.style.color='var(--gold2)';
+    t.onclick=function(){panM.classList.remove('show');send(s)};
+    ed.onclick=function(){var x=el('input');x.value=s;x.maxLength=300;x.style.cssText=INP;var ok=el('button','pd','✅');ok.style.color='var(--gold2)';row.innerHTML='';row.appendChild(x);row.appendChild(ok);x.focus();
+      ok.onclick=function(){var v=x.value.trim(),b=scList();if(v)b[i]=v;else b.splice(i,1);scSave(b);openSc()}};
+    d.onclick=function(){var b=scList();b.splice(i,1);scSave(b);openSc()};row.appendChild(t);row.appendChild(ed);row.appendChild(d);w.appendChild(row)});
+  var add=el('input');add.id='scAdd';add.maxLength=300;add.placeholder='नया शॉर्टकट लिखें, जैसे: आज मंडी में सेब का भाव?';add.style.cssText=INP;var ab=el('button','opt on','➕ जोड़ें');ab.id='scAddGo';ab.style.width='100%';
+  ab.onclick=function(){var v=add.value.trim();if(!v)return;var b=scList();if(b.indexOf(v)<0)b.unshift(v);scSave(b);openSc()};w.appendChild(add);w.appendChild(ab);panOpen('⭐ मेरे शॉर्टकट',w)}
+
+/* 6. बातचीत के फ़ोल्डर */
+var FOLD0=['खेती','पढ़ाई','घर','सेहत','काम','अन्य'],listF='';
+function folders(){var c=jget('qs_folders',[]);return FOLD0.concat(Array.isArray(c)?c.filter(function(x){return typeof x==='string'&&FOLD0.indexOf(x)<0}):[])}
+function saveChats(){try{localStorage.setItem(CK,JSON.stringify(chats))}catch(e){}}
+function openList(){
+  var w=el('div'),fr=el('div','chips fchips'),fs=folders();fr.style.margin='0 0 8px';fr.style.justifyContent='flex-start';
+  function fchip(name,label){var n=name?chats.filter(function(c){return c.f===name}).length:chats.length,b=el('button','chip'+(listF===name?' fon':''),label+' '+n);b.dataset.f=name;b.onclick=function(){listF=name;openList()};fr.appendChild(b)}
+  fchip('','सब');fs.forEach(function(f){fchip(f,'📁 '+f)});
+  var nf=el('button','chip','➕ फ़ोल्डर');nf.id='newFold';nf.onclick=function(){var x=el('input');x.maxLength=20;x.placeholder='नए फ़ोल्डर का नाम';x.style.cssText=INP;var ok=el('button','chip','✅ बनाएँ');fr.appendChild(x);fr.appendChild(ok);nf.remove();x.focus();
+    ok.onclick=function(){var v=x.value.trim();if(!v)return;var c=jget('qs_folders',[]);if(!Array.isArray(c))c=[];if(folders().indexOf(v)<0){c.push(v);jput('qs_folders',c)}listF=v;openList()}};
+  fr.appendChild(nf);w.appendChild(fr);
+  var shown=chats.filter(function(c){return !listF||c.f===listF});
+  if(!shown.length){w.appendChild(el('p',null,listF?'इस फ़ोल्डर में अभी कोई बातचीत नहीं है। किसी बातचीत के 📁 बटन से उसे यहाँ रखें।':'अभी कोई पुरानी बातचीत नहीं है।'))}
+  shown.forEach(function(c){var row=el('div','pl'),t=el('button','pt');t.textContent=(c.id===curId?'▶ ':'')+chatTitle(c);
+    var dd=new Date(c.t),sm=el('small',null,dd.getDate()+'/'+(dd.getMonth()+1)+'/'+dd.getFullYear()+'  •  '+c.h.length+' संदेश'+(c.f?'  •  📁 '+c.f:''));t.appendChild(sm);
+    t.onclick=function(){stopTalk();if(hist.length&&curId)save();curId=c.id;put('qs_cur',curId);hist=c.h;panM.classList.remove('show');render()};
+    var mv=el('button','pd','📁');mv.style.color='var(--gold2)';mv.setAttribute('aria-label','फ़ोल्डर में रखें');mv.className='pd mvF';
+    mv.onclick=function(){var pk=el('div','chips');pk.style.cssText='margin:4px 0 8px;justify-content:flex-start';
+      folders().forEach(function(f){var b=el('button','chip'+(c.f===f?' fon':''),'📁 '+f);b.onclick=function(){c.f=f;saveChats();openList();toast('📁 "'+f+'" में रख दी')};pk.appendChild(b)});
+      if(c.f){var rm=el('button','chip','✖ फ़ोल्डर से हटाएँ');rm.onclick=function(){delete c.f;saveChats();openList()};pk.appendChild(rm)}
+      if(row.nextSibling&&row.nextSibling.className==='chips')row.nextSibling.remove();else row.parentNode.insertBefore(pk,row.nextSibling)};
+    var del=el('button','pd','🗑️');del.setAttribute('aria-label','मिटाएँ');del.onclick=function(){panM.classList.remove('show');pendingClear='one:'+c.id;warnOpen()};
+    row.appendChild(t);row.appendChild(mv);row.appendChild(del);w.appendChild(row)});
+  panOpen('🗂️ पुरानी बातचीत',w)}
+$('listBtn').onclick=openList;
+
+/* 7. याद दिलाना */
+var remT={};
+function remList(){var a=jget('qs_rem',[]);return Array.isArray(a)?a:[]}
+function remSave(a){a.sort(function(x,y){return x.t-y.t});jput('qs_rem',a.slice(-50));remSchedule()}
+function gcal(txt,t){function f(d){function p(n){return (n<10?'0':'')+n}return d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'T'+p(d.getHours())+p(d.getMinutes())+'00'}var tz='';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){}
+  return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(txt)+'&dates='+f(new Date(t))+'/'+f(new Date(t+30*60000))+(tz?'&ctz='+encodeURIComponent(tz):'')}
+function remNotify(r){var title='⏰ Quantum Sathi याद',o={body:r.txt,tag:'qs-'+r.id,icon:'/icon-192.png',badge:'/icon-192.png',vibrate:[200,100,200]};
+  try{if('Notification' in window&&Notification.permission==='granted'){if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration){navigator.serviceWorker.getRegistration().then(function(g){if(g&&g.showNotification)g.showNotification(title,o);else new Notification(title,o)}).catch(function(){try{new Notification(title,o)}catch(e){}})}else new Notification(title,o)}}catch(e){}
+  try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}}
+function remFire(id){var a=remList(),r=null;a.forEach(function(x){if(x.id===id)r=x});if(!r||r.st)return;r.st=1;jput('qs_rem',a);remNotify(r);note('⏰ याद: '+r.txt+' ('+hWhen(r.t)+')')}
+function remSchedule(){Object.keys(remT).forEach(function(k){clearTimeout(remT[k])});remT={};var now=Date.now(),pend=remList().filter(function(r){return !r.st&&r.t>now});
+  pend.forEach(function(r){var ms=r.t-now;if(ms<2147000000)remT[r.id]=setTimeout(function(){remFire(r.id)},ms)});
+  try{if(navigator.serviceWorker&&navigator.serviceWorker.controller)navigator.serviceWorker.controller.postMessage({type:'rem',list:pend.map(function(r){return{id:r.id,t:r.t,txt:r.txt}})})}catch(e){}}
+function dtLocal(t){var d=new Date(t);function p(n){return (n<10?'0':'')+n}return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'T'+p(d.getHours())+':'+p(d.getMinutes())}
+function openRem(pre){pre=pre||{};var w=el('div');
+  var tx=el('input');tx.id='remTxt';tx.maxLength=120;tx.placeholder='किस बात की याद? जैसे: दवाई लेनी है';tx.style.cssText=INP;tx.value=pre.txt||'';
+  var dt=el('input');dt.id='remDt';dt.type='datetime-local';dt.style.cssText=INP;var t0=pre.t&&pre.t>Date.now()?pre.t:Date.now()+3600000;dt.value=dtLocal(t0);
+  var go=el('button','opt on','✅ याद सेव करें');go.id='remGo';go.style.width='100%';var msg=el('div');msg.id='remMsg';
+  w.appendChild(tx);w.appendChild(dt);w.appendChild(go);w.appendChild(msg);
+  w.appendChild(el('p','sub','ℹ️ ऐप खुला/बैकग्राउंड में रहे तो ही फ़ोन पर सूचना आएगी; पक्की याद के लिए Google Calendar में जोड़ें।'));
+  go.onclick=function(){var v=tx.value.trim(),t=dt.value?new Date(dt.value).getTime():0;msg.innerHTML='';
+    if(!v){msg.appendChild(el('p',null,'❗ किस बात की याद, यह लिखें'));return}if(!t||t<=Date.now()){msg.appendChild(el('p',null,'❗ आगे का समय चुनें'));return}
+    var r={id:'r'+Date.now().toString(36),t:t,txt:v,st:0},a=remList();a.push(r);remSave(a);
+    var done=function(){var p=el('p',null,'✅ याद सेव हो गई: '+hWhen(t)+(('Notification' in window)&&Notification.permission==='granted'?'':' (सूचना की इजाज़त नहीं मिली, ऐप खुलने पर याद दिखेगी)'));msg.appendChild(p);
+      var a1=el('a','lnk','📅 Google Calendar में जोड़ें');a1.href=gcal(v,t);a1.target='_blank';a1.rel='noopener';msg.appendChild(a1);tx.value='';listR()};
+    try{if('Notification' in window&&Notification.permission==='default'){Notification.requestPermission().then(done,done)}else done()}catch(e){done()}};
+  var ls=el('div');ls.id='remList';w.appendChild(el('div','sub','🗓️ आने वाली यादें'));w.appendChild(ls);
+  function listR(){ls.innerHTML='';var a=remList().filter(function(r){return !r.st});if(!a.length){ls.appendChild(el('p','sub','अभी कोई याद नहीं है।'));return}
+    a.forEach(function(r){var row=el('div','pl'),t=el('div','pt',r.txt);t.appendChild(el('small',null,hWhen(r.t)));var c=el('a','pd','📅');c.href=gcal(r.txt,r.t);c.target='_blank';c.rel='noopener';c.style.textDecoration='none';c.setAttribute('aria-label','Google Calendar');
+      var d=el('button','pd','🗑️');d.onclick=function(){remSave(remList().filter(function(x){return x.id!==r.id}));listR()};row.appendChild(t);row.appendChild(c);row.appendChild(d);ls.appendChild(row)})}
+  listR();panOpen('⏰ याद दिलाएँ',w)}
+
+$('memBtn').onclick=openMem;$('todayBtn').onclick=function(){sheet.classList.remove('show');showToday()};$('nearBtn').onclick=openNear;$('letterBtn').onclick=openLetter;$('scBtn').onclick=openSc;$('remBtn').onclick=function(){openRem()};
+if(navigator.serviceWorker){try{navigator.serviceWorker.addEventListener('controllerchange',remSchedule);navigator.serviceWorker.ready.then(function(){setTimeout(remSchedule,500)})}catch(e){}}
+function v25Start(){
+  var now=Date.now(),a=remList(),miss=a.filter(function(r){return !r.st&&r.t<=now});
+  if(miss.length){miss.forEach(function(r){r.st=1});jput('qs_rem',a);setTimeout(function(){miss.forEach(function(r){note('⏰ छूटी हुई याद ('+hWhen(r.t)+'): '+r.txt)})},300)}
+  remSchedule();
+  var dk=new Date().toDateString();if(get('qs_today_off')!=='1'&&get('qs_today_day')!==dk){put('qs_today_day',dk);try{showToday()}catch(e){}}
+}
+
 var dp=null;
 window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();dp=e;$('installBtn').style.display='block'});
 window.addEventListener('appinstalled',function(){$('installBtn').style.display='none'});
 $('installBtn').onclick=function(){sheet.classList.remove('show');if(dp){dp.prompt();dp.userChoice.then(function(){dp=null;$('installBtn').style.display='none'})}};
 if('serviceWorker' in navigator){navigator.serviceWorker.register('/sw.js').catch(function(){})}
-grow();render();setMic();
+grow();render();setMic();v25Start();
 </script>
 </body>
 </html>
