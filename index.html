@@ -58,6 +58,7 @@ select{background:var(--panel);color:var(--ink);border:1px solid var(--line);bor
 #ed input[type=range]{flex:1}
 #ed input[type=text]{flex:1;background:var(--panel);border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:8px}
 #prevEd{border-radius:14px!important;width:auto!important;padding:0 10px}
+#rep{max-width:760px;margin:0 auto 6px;display:none;align-items:center;gap:8px;background:rgba(255,255,255,.07);border-left:4px solid #f0cd7a;border-radius:8px;padding:6px 10px;color:var(--muted);font-size:13px}#rep span{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}#rep button{background:none;border:0;color:inherit;font-size:18px}.qt{display:block;border-left:3px solid #f0cd7a;background:rgba(0,0,0,.18);border-radius:6px;padding:4px 8px;margin-bottom:6px;font-size:.85em;opacity:.85;overflow:hidden;max-height:3.2em}#lpm{position:fixed;z-index:99;background:#2a2238;border:1px solid rgba(255,255,255,.2);border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.5);overflow:hidden}#lpm button{display:block;width:100%;text-align:left;background:none;border:0;color:#fff;padding:12px 18px;font-size:16px}#lpm button+button{border-top:1px solid rgba(255,255,255,.1)}
 #prev{max-width:760px;margin:0 auto 6px;display:none;align-items:center;gap:8px;color:var(--muted);font-size:13px}
 #prev img{width:54px;height:54px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
 #prev button{background:var(--panel);border:1px solid var(--line);color:var(--ink);border-radius:50%;width:28px;height:28px}
@@ -152,6 +153,7 @@ textarea{font-size:max(16px,var(--fs,16px))!important}
 <div id="chat"><div class="wrap" id="log"></div></div>
 
 <div class="bar">
+  <div id="rep"><span id="repTxt"></span><button id="repX" aria-label="हटाएँ">✕</button></div>
   <div id="prev"><img id="prevImg" alt=""><span id="prevName">फ़ोटो जुड़ गई</span><button id="prevEd">✏️ एडिट</button><button id="prevX" aria-label="हटाएँ">✕</button></div>
 <div id="ed"><canvas id="edC"></canvas><div class="row"><button id="eRot">⟳ घुमाएँ</button><button id="eFlip">⇋ उल्टा</button><button id="eCrop">✂️ काटें</button><button id="eBw">⚫ काला-सफ़ेद</button><button id="eReset">↺ पहले जैसा</button></div><label>☀️ रोशनी<input type="range" id="eBr" min="40" max="180" value="100"></label><label>◐ गहराई<input type="range" id="eCo" min="40" max="180" value="100"></label><label>🎨 रंग<input type="range" id="eSa" min="0" max="200" value="100"></label><label>✍️<input type="text" id="eTx" placeholder="फ़ोटो पर लिखें (नीचे दिखेगा)"></label><div class="row"><button id="eSave" class="on">💾 फ़ोन में सेव</button><button id="eUse" class="on">💬 चैट में भेजें</button><button id="eClose">✕ बंद</button></div><p id="eHint" style="color:var(--muted);font-size:12px;margin:0"></p></div>
   <div id="trBan"><span id="trTxt"></span><button id="trOff">बंद करें</button></div>
@@ -403,9 +405,10 @@ function addSay(b,text){var w=document.createElement('div');w.className='acts';
     try{call('feedback',{vote:v,q:String(q).slice(0,300),a:String(text).slice(0,500),lang:lang},function(){},function(){})}catch(e){}}
   for(var i=hist.length-1;i>=0;i--)if(hist[i].role==='model'&&hist[i].text===text){if(hist[i].fb){up.disabled=dn.disabled=true;(hist[i].fb==='up'?up:dn).classList.add('fbon')}break}
   if(window.v25Acts)v25Acts(w,text);b.appendChild(w)}
-function bubble(role,text,img,typing){
+function bubble(role,text,img,typing,q){
   var m=document.createElement('div');m.className='m '+(role==='user'?'u':'a');
-  var b=document.createElement('div');b.className='b';
+  var b=document.createElement('div');b.className='b';m._t=text;m._r=role;lpBind(b,m);
+  if(role==='user'&&q){var qd=document.createElement('span');qd.className='qt';qd.textContent='↩️ '+q;b.appendChild(qd)}
   if(role==='user'){if(img){var i=document.createElement('img');i.src=img;b.appendChild(i)}if(text){b.appendChild(document.createTextNode(text))}}
   else if(typing){
     var span=document.createElement('span');b.appendChild(span);var words=String(text).split(/(\s+)/),k=0;
@@ -429,7 +432,7 @@ function render(){
     d.appendChild(ch);
     log.appendChild(d);return;
   }
-  hist.forEach(function(h){bubble(h.role,h.text,h.thumb)});
+  hist.forEach(function(h){bubble(h.role,h.text,h.thumb,false,h.q)});
 }
 function save(){if(hist.length>80)hist.splice(0,hist.length-80);if(!hist.length)return;
   if(!curId){curId='c'+Date.now();put('qs_cur',curId)}
@@ -519,11 +522,13 @@ function send(text,opt){opt=opt||{};
   if(!text)text=a&&a.thumb?'इस फ़ोटो के बारे में बताइए।':'इस फ़ाइल के बारे में बताइए।';
   inp.value='';grow();
   var entry={role:'user',text:text};if(a&&a.thumb)entry.thumb=a.thumb;else if(a)entry.text='📄 '+a.name+'\n'+text;
-  hist.push(entry);save();bubble('user',entry.text,entry.thumb);
+  var rq=replyTo;if(rq){entry.q=rq.s;replyTo=null;$('rep').style.display='none'}
+  hist.push(entry);save();bubble('user',entry.text,entry.thumb,false,entry.q);
   busy=true;setMic();
   var t=document.createElement('div');t.className='m a';t.innerHTML='<div class="b"><span class="dots"><span></span><span></span><span></span></span></div>';log.appendChild(t);scroll();
   var sh=hist.slice(-30).map(function(h){return {role:h.role,text:h.text}});
   var last=sh[sh.length-1];
+  if(rq)last.text='(संदर्भ: उपयोगकर्ता पहले के इस '+(rq.r==='user'?'अपने संदेश':'आपके जवाब')+' के बारे में बात कर रहे हैं: "'+rq.full+'")\n\n'+last.text;
   var nm='';for(var i=0;i<LANGS.length;i++)if(LANGS[i][0]===lang)nm=LANGS[i][1];
   if(opt.hidden){last.text=last.text+'\n\n'+opt.hidden}else if(tr.on){var tnm=tr.to;for(var j=0;j<LANGS.length;j++)if(LANGS[j][0]===tr.to)tnm=LANGS[j][0]+' ('+LANGS[j][1]+')';
     last.text='(Instruction: Only translate the following text into '+tnm+', nothing else. Do not answer, explain or add anything. Write only the translation.'+(DIALECT[tr.to]?' Hints: '+DIALECT[tr.to]:'')+')\n\n'+last.text;
@@ -800,6 +805,26 @@ $('calcBtn').onclick=function(){
 /* 2. old conversations list */
 
 
+
+/* v33: reply to an old message (long-press) */
+var replyTo=null;
+function lpBind(b,m){var tm=null,sx=0,sy=0;
+  b.addEventListener('touchstart',function(e){var t=e.touches[0];sx=t.clientX;sy=t.clientY;tm=setTimeout(function(){tm=null;lpMenu(m,sx,sy)},550)},{passive:true});
+  b.addEventListener('touchmove',function(e){var t=e.touches[0];if(Math.abs(t.clientX-sx)>10||Math.abs(t.clientY-sy)>10){clearTimeout(tm);tm=null}},{passive:true});
+  b.addEventListener('touchend',function(){clearTimeout(tm);tm=null});
+  b.addEventListener('contextmenu',function(e){e.preventDefault();lpMenu(m,e.clientX,e.clientY)})}
+function lpClose(){var o=document.getElementById('lpm');if(o)o.remove()}
+function lpMenu(m,x,y){lpClose();if(!m._t)return;try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}
+  var d=document.createElement('div');d.id='lpm';
+  var r=document.createElement('button');r.textContent='↩️ जवाब दें';r.onclick=function(){lpClose();setReply(m._t,m._r)};
+  var c=document.createElement('button');c.textContent='📋 कॉपी करें';c.onclick=function(){lpClose();var t=String(m._t).replace(/[*][*]/g,'');if(navigator.clipboard)navigator.clipboard.writeText(t).then(function(){toast('📋 कॉपी हो गया')},function(){});};
+  d.appendChild(r);d.appendChild(c);document.body.appendChild(d);
+  var w=d.offsetWidth,h=d.offsetHeight;d.style.left=Math.max(8,Math.min(x-w/2,innerWidth-w-8))+'px';d.style.top=Math.max(8,Math.min(y-h-10,innerHeight-h-8))+'px';
+  setTimeout(function(){document.addEventListener('click',function f(ev){if(!d.contains(ev.target)){lpClose();document.removeEventListener('click',f,true)}},true)},50)}
+function setReply(t,r){var clean=String(t).replace(/[*][*]/g,'').replace(/\s+/g,' ').trim();
+  replyTo={s:clean.slice(0,90)+(clean.length>90?'...':''),full:clean.slice(0,1200),r:r};
+  $('repTxt').textContent='↩️ '+(r==='user'?'आपका संदेश: ':'जवाब: ')+replyTo.s;$('rep').style.display='flex';inp.focus()}
+$('repX').onclick=function(){replyTo=null;$('rep').style.display='none'};
 /* 3. share whole chat / PDF */
 function chatPlain(){return hist.map(function(h){return (h.role==='user'?'🙋 आप: ':'🤖 Quantum Sathi: ')+String(h.text).replace(/[*][*]/g,'')}).join('\n\n')}
 $('shareAllBtn').onclick=function(){sheet.classList.remove('show');if(!hist.length){alert('अभी कोई बातचीत नहीं है।');return}
@@ -1195,7 +1220,7 @@ $('cardBtn').onclick=function(){openCard(-1)};
 function cardChip(t){var w=el('div','m a'),b=el('button','chip','🎉 कार्ड बनाएँ (मुफ़्त)');b.style.borderColor='var(--gold)';b.onclick=function(){openCard(cardGuess(t))};w.appendChild(b);log.appendChild(w);scroll()}
 
 /* auto update */
-var APP_VERSION='32';
+var APP_VERSION='33';
 (function(){
   var ok=('serviceWorker' in navigator)&&/github\.io|netlify\.app|localhost|127\.0\.0\.1/.test(location.hostname),reg=null,hadCtl=!!(navigator.serviceWorker&&navigator.serviceWorker.controller),reloading=false,hard=false;
   function typing(){return !!(inp.value.trim()||busy||listening||att||document.querySelector('#panM.show input:focus,#panM.show textarea:focus,#today input:focus'))}
