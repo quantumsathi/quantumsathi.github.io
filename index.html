@@ -203,30 +203,35 @@ html.light ::placeholder{color:#8a90a6}html.light .opt.on{color:#fff}
     </div>
     <div style="color:var(--muted);font-size:13px;margin-top:10px">🎨 चैट स्क्रीन का रंग</div>
     <div class="row" id="cbRow" style="flex-wrap:wrap;gap:8px"></div>
-        <button class="item" id="featBtn" style="color:var(--gold2);font-weight:700">✨ ऐप की खासियत (सब फ़ीचर)</button>
+    <button class="item" id="featBtn" style="color:var(--gold2);font-weight:700">✨ ऐप की खासियत (सब फ़ीचर)</button>
+    <button class="item" id="invBtn" style="color:var(--gold2)">📤 दोस्तों को ऐप भेजें</button>
+    <div class="sub" style="margin-top:12px;color:var(--gold2);font-weight:700">💬 बातचीत</div>
     <button class="item" id="installBtn" style="display:none;color:var(--gold2)">📲 फ़ोन में ऐप इंस्टॉल करें</button>
     <button class="item" id="newBtn">➕ नई बातचीत शुरू करें</button>
     <button class="item" id="listBtn">🗂️ पुरानी बातचीत</button>
+    <button class="item" id="p2Btn" style="color:var(--gold2)">🔐 मुफ़्त गुप्त बातचीत</button>
+    <button class="item" id="handsBtn">🎙️ बिना हाथ बातचीत</button>
+    <button class="item" id="trBtn">🌐 अनुवाद मोड</button>
     <button class="item" id="shareAllBtn">📤 पूरी बातचीत शेयर करें</button>
     <button class="item" id="pdfBtn">📄 PDF बनाएँ और शेयर करें</button>
-    <div class="sub" style="margin-top:12px">🧰 औज़ार</div>
+    <div class="sub" style="margin-top:12px;color:var(--gold2);font-weight:700">🧰 औज़ार</div>
     <button class="item" id="todayBtn">📅 आज का दिन (मौसम)</button>
     <button class="item" id="nearBtn">📍 मेरे पास (अस्पताल, ATM...)</button>
     <button class="item" id="cardBtn">🎉 शुभकामना कार्ड बनाओ</button>
     <button class="item" id="letterBtn">📝 अर्ज़ी/पत्र बनाओ</button>
-    <button class="item" id="scBtn">⭐ मेरे शॉर्टकट</button>
-    <button class="item" id="remBtn">⏰ याद दिलाएँ</button>
-    <button class="item" id="memBtn">🧠 मुझे क्या याद है</button>
     <button class="item" id="readBtn">📷 फ़ोटो का लिखा पढ़ो</button>
     <button class="item" id="yojBtn">🏛️ सरकारी योजना मदद</button>
     <button class="item" id="quizBtn">📚 पढ़ाई और क्विज़</button>
-    <button class="item" id="handsBtn">🎙️ बिना हाथ बातचीत</button>
-    <button class="item" id="bakBtn">💾 बैकअप और वापसी</button>
-    <button class="item" id="p2Btn" style="color:var(--gold2)">🔐 मुफ़्त गुप्त बातचीत</button>
-    <button class="item" id="pinBtn">🔒 चैट लॉक (PIN)</button>
     <button class="item" id="calcBtn">🧮 कैलकुलेटर</button>
-    <button class="item" id="trBtn">🌐 अनुवाद मोड</button>
+    <button class="item" id="remBtn">⏰ याद दिलाएँ</button>
+    <button class="item" id="scBtn">⭐ मेरे शॉर्टकट</button>
+    <button class="item" id="memBtn">🧠 मुझे क्या याद है</button>
+    <div class="sub" style="margin-top:12px;color:var(--gold2);font-weight:700">🔒 सुरक्षा</div>
+    <button class="item" id="pinBtn">🔒 चैट लॉक (PIN)</button>
+    <button class="item" id="bakBtn">💾 बैकअप और वापसी</button>
     <button class="item" id="sosBtn">🆘 ज़रूरी नंबर</button>
+    <div class="sub" style="margin-top:12px;color:var(--gold2);font-weight:700">📞 मदद</div>
+    <button class="item" id="guideBtn">📖 ऐप कैसे चलाएँ (गाइड)</button>
     <button class="item" id="sugBtn">💬 सुझाव दें</button>
     <button class="item" id="supBtn" style="color:var(--gold2)">📞 सहायता (Support)</button>
     <div class="sub">🔠 अक्षर का आकार</div>
@@ -487,7 +492,7 @@ function ansPic(t){var txt=String(t).replace(/[*#]+/g,'').replace(/\n{3,}/g,'\n\
   var im=new Image();im.onload=function(){g.save();g.beginPath();g.arc(P+45,105,45,0,7);g.clip();g.drawImage(im,P,60,90,90);g.restore();fin()};im.onerror=fin;im.src=BIGLOGO}
 /* features list */
 $('featBtn').onclick=function(){var w=el('div');w.style.lineHeight='1.6';
-  var F=[['💬','किसी भी भाषा में बात','88 भाषाएँ, गढ़वाली, कुमाऊँनी, जौनसारी भी। ऊपर भाषा चुनें, मेनू भी उसी भाषा में आ जाता है।'],['🎤','बोलकर पूछें, सुनकर जवाब','🎤 दबाकर बोलिए। लड़की या लड़के की आवाज़, धीमी या तेज़ गति।'],['🎙️','बिना हाथ बातचीत','लगातार बोलकर बात करें, खेत या रास्ते में काम आए।'],['📷','फ़ोटो और PDF से पूछें','फ़ोटो भेजकर सवाल पूछें, फ़ोटो का लिखा पढ़वाएँ और अनुवाद करवाएँ।'],['↩️','पुराने संदेश का जवाब','किसी संदेश को दबाकर रखें: जवाब दें, कॉपी करें या फ़ोटो बनाकर भेजें।'],['🌐','अनुवाद मोड','जो लिखें उसका दूसरी भाषा में अनुवाद।'],['🏛️','सरकारी योजना मदद','आपके काम की योजनाएँ और ज़रूरी कागज़।'],['📚','पढ़ाई और क्विज़','बच्चों के लिए कक्षा के हिसाब से सवाल-जवाब का खेल।'],['📝','अर्ज़ी/पत्र','छुट्टी, शिकायत, बैंक जैसे पत्र बनाकर PDF में शेयर करें।'],['🎉','शुभकामना कार्ड','त्योहार, जन्मदिन के सुंदर कार्ड मुफ़्त बनाएँ।'],['📅','आज का दिन और मौसम','तारीख़, त्योहार और आपके इलाक़े का मौसम।'],['📍','मेरे पास','पास के अस्पताल, ATM, पेट्रोल पंप, मंदिर नक्शे पर।'],['⏰','याद दिलाएँ','दवाई या काम का समय, फ़ोन याद दिलाएगा।'],['🧮','कैलकुलेटर और ⭐ शॉर्टकट','बार-बार के सवाल एक दबाव में।'],['📞','सहायता (Support)','कोई भी दिक्कत या शिकायत हो तो quantumsathi@gmail.com पर या मेनू से संदेश भेजें।'],['🆘','ज़रूरी नंबर','पुलिस, एम्बुलेंस, महिला हेल्पलाइन, बिना नेट भी।'],['🧠','आपको याद रखती है','आपका नाम, गाँव, पसंद याद रखती है। सब आपके फ़ोन में, कभी भी मिटाएँ।'],['🔐','मुफ़्त गुप्त बातचीत','दूसरे ऐप में फ़ोन किसी के हाथ लगे तो चैट पढ़ी जा सकती है, यहाँ बातचीत बंद करते ही फ़ोन से मिट जाती है। दोस्त को बस लिंक भेजें।'],['🔒','चैट लॉक (PIN)','4 अंकों के PIN से अपनी बातचीत छुपाकर रखें।'],['💾','बैकअप और वापसी','नया फ़ोन लें तो सारी बातचीत वापस।'],['🎨','अपनी पसंद का रंग','डार्क, लाइट और चैट स्क्रीन का कोई भी रंग।'],['📄','PDF और शेयर','पूरी बातचीत PDF बनाकर WhatsApp पर भेजें।'],['🔒','सुरक्षित','OTP, PIN, आधार जैसी बातें अपने आप रुक जाती हैं। चैट सर्वर पर नहीं जाती।'],['🎁','रोज़ 100 सवाल मुफ़्त','और चाहिए तो ₹50 में 100 सवाल।']];
+  var F=[['💬','किसी भी भाषा में बात','88 भाषाएँ, गढ़वाली, कुमाऊँनी, जौनसारी भी। ऊपर भाषा चुनें, मेनू भी उसी भाषा में आ जाता है।'],['🎤','बोलकर पूछें, सुनकर जवाब','🎤 दबाकर बोलिए। लड़की या लड़के की आवाज़, धीमी या तेज़ गति।'],['🎙️','बिना हाथ बातचीत','लगातार बोलकर बात करें, खेत या रास्ते में काम आए।'],['📷','फ़ोटो और PDF से पूछें','फ़ोटो भेजकर सवाल पूछें, फ़ोटो का लिखा पढ़वाएँ और अनुवाद करवाएँ।'],['↩️','पुराने संदेश का जवाब','किसी संदेश को दबाकर रखें: जवाब दें, कॉपी करें या फ़ोटो बनाकर भेजें।'],['🌐','अनुवाद मोड','जो लिखें उसका दूसरी भाषा में अनुवाद।'],['🏛️','सरकारी योजना मदद','आपके काम की योजनाएँ और ज़रूरी कागज़।'],['📚','पढ़ाई और क्विज़','बच्चों के लिए कक्षा के हिसाब से सवाल-जवाब का खेल।'],['📝','अर्ज़ी/पत्र','छुट्टी, शिकायत, बैंक जैसे पत्र बनाकर PDF में शेयर करें।'],['🎉','शुभकामना कार्ड','त्योहार, जन्मदिन के सुंदर कार्ड मुफ़्त बनाएँ।'],['📅','आज का दिन और मौसम','तारीख़, त्योहार और आपके इलाक़े का मौसम।'],['📍','मेरे पास','पास के अस्पताल, ATM, पेट्रोल पंप, मंदिर नक्शे पर।'],['⏰','याद दिलाएँ','दवाई या काम का समय, फ़ोन याद दिलाएगा।'],['🧮','कैलकुलेटर और ⭐ शॉर्टकट','बार-बार के सवाल एक दबाव में।'],['📞','सहायता (Support)','कोई भी दिक्कत या शिकायत हो तो quantumsathi@gmail.com पर या मेनू से संदेश भेजें।'],['🆘','ज़रूरी नंबर','पुलिस, एम्बुलेंस, महिला हेल्पलाइन, बिना नेट भी।'],['🧠','आपको याद रखती है','आपका नाम, गाँव, पसंद याद रखती है। सब आपके फ़ोन में, कभी भी मिटाएँ।'],['📤','दोस्तों को ऐप भेजें','एक बटन से ऐप का लिंक WhatsApp पर भेजें।'],['📖','ऐप कैसे चलाएँ','नए लोगों के लिए आसान गाइड।'],['🔐','मुफ़्त गुप्त बातचीत','दूसरे ऐप में फ़ोन किसी के हाथ लगे तो चैट पढ़ी जा सकती है, यहाँ बातचीत बंद करते ही फ़ोन से मिट जाती है। लिखकर, 📷 फ़ोटो या 🎙️ आवाज़ से बात करें।'],['🔒','चैट लॉक (PIN)','4 अंकों के PIN से अपनी बातचीत छुपाकर रखें।'],['💾','बैकअप और वापसी','नया फ़ोन लें तो सारी बातचीत वापस।'],['🎨','अपनी पसंद का रंग','डार्क, लाइट और चैट स्क्रीन का कोई भी रंग।'],['📄','PDF और शेयर','पूरी बातचीत PDF बनाकर WhatsApp पर भेजें।'],['🔒','सुरक्षित','OTP, PIN, आधार जैसी बातें अपने आप रुक जाती हैं। चैट सर्वर पर नहीं जाती।'],['🎁','रोज़ 100 सवाल मुफ़्त','और चाहिए तो ₹50 में 100 सवाल।']];
   F.forEach(function(x){var d=el('div');d.style.cssText='padding:9px 0;border-bottom:1px solid var(--line)';var b=el('b',null,x[0]+' '+x[1]);b.style.color='var(--gold2)';d.appendChild(b);d.appendChild(el('div',null,x[2]));w.appendChild(d)});
   var sh=el('button','item','📤 दोस्तों को ऐप भेजें');sh.style.color='var(--gold2)';sh.onclick=function(){var u='https://ranbir80.github.io/';if(navigator.share)navigator.share({text:u}).catch(function(){});else{navigator.clipboard&&navigator.clipboard.writeText(u);toast('📋 लिंक कॉपी हो गया')}};w.appendChild(sh);
   panOpen('✨ Quantum Sathi की खासियत',w)};
@@ -527,7 +532,7 @@ function p2Load(cb){if(window.Peer)return cb();var s=document.createElement('scr
 function p2End(silent){try{P2.conn&&P2.conn.close()}catch(e){}try{P2.peer&&P2.peer.destroy()}catch(e){}P2.conn=null;P2.peer=null;if(!silent)toast('🔐 गुप्त बातचीत बंद हो गई')}
 function p2Msg(who,t){if(!P2.box)return;var d=el('div');d.style.cssText='margin:6px 0;display:flex;'+(who==='me'?'justify-content:flex-end':'justify-content:flex-start');var b=el('div',null,t);b.style.cssText='max-width:80%;padding:8px 12px;border-radius:14px;white-space:pre-wrap;word-break:break-word;'+(who==='me'?'background:var(--me);border:1px solid var(--meb)':who==='sys'?'background:none;color:var(--muted);font-size:13px;text-align:center;max-width:100%':'background:var(--panel);border:1px solid var(--line)');d.appendChild(b);P2.box.appendChild(d);P2.box.scrollTop=P2.box.scrollHeight}
 function p2Wire(c){P2.conn=c;c.on('open',function(){p2Msg('sys','✅ जुड़ गए। अब आपकी बात सीधे दूसरे फ़ोन पर जाएगी, कहीं सेव नहीं होगी।');try{c.send({n:P2.name||'दोस्त',hello:1})}catch(e){}});
-  c.on('data',function(d){if(!d)return;if(d.hello){p2Msg('sys','👤 '+String(d.n||'दोस्त').slice(0,30)+' जुड़ गए');return}if(d.t){p2Msg('them',String(d.t).slice(0,2000));try{navigator.vibrate&&navigator.vibrate(40)}catch(e){}}});
+  c.on('data',function(d){if(!d)return;if(d.hello){p2Msg('sys','👤 '+String(d.n||'दोस्त').slice(0,30)+' जुड़ गए');return}if(d.t){p2Msg('them',String(d.t).slice(0,2000));p2Notify(String(d.t).slice(0,80));try{navigator.vibrate&&navigator.vibrate(40)}catch(e){}}if(d.img&&/^data:image\//.test(d.img)){p2Media('them','img',d.img);p2Notify('📷 फ़ोटो आई')}if(d.aud&&/^data:audio\//.test(d.aud)){p2Media('them','aud',d.aud);p2Notify('🎙️ आवाज़ संदेश आया')}});
   c.on('close',function(){p2Msg('sys','❌ दूसरी तरफ़ से बातचीत बंद हो गई।')});c.on('error',function(){p2Msg('sys','⚠️ जुड़ने में दिक्कत आई।')})}
 function p2Log(t){try{call('p2log',{room:P2.room||'',name:P2.name||'',text:t},function(){},function(){})}catch(e){}}
 function p2Join(code){P2.room=code;p2End(true);P2.st.textContent='⏳ जुड़ रहे हैं...';P2.chat();
@@ -543,10 +548,10 @@ $('p2Btn').onclick=function(){var w=el('div');w.style.lineHeight='1.6';
   P2.box=el('div');P2.box.id='p2box';P2.box.style.cssText='height:42vh;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:8px;margin:8px 0;display:none';
   var row=el('div');row.style.cssText='display:none;gap:6px;align-items:center';var ti=el('input');ti.placeholder='संदेश लिखें...';ti.maxLength=2000;ti.style.cssText='flex:1;min-width:0;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);color:var(--ink);font-size:16px';
   var ai=el('button',null,'✨');ai.title='AI से संदेश सुंदर बनाएँ';var sd=el('button',null,'➤');[ai,sd].forEach(function(b){b.style.cssText='flex:0 0 auto;padding:10px 12px;border-radius:10px;border:1px solid var(--gold);background:none;color:var(--gold2);font-size:16px'});
-  row.appendChild(ti);row.appendChild(ai);row.appendChild(sd);
+  row.appendChild(ti);row.appendChild(ai);row.appendChild(sd);p2AddTools(row,ti);
   var again=el('button','item','📤 लिंक फिर से भेजें');again.style.display='none';
   var end=el('button','item','✖️ बातचीत बंद करें');end.style.display='none';
-  P2.chat=function(){P2.box.style.display='block';row.style.display='flex';end.style.display='block';mk.style.display=nm.style.display=intro.style.display=promo.style.display='none'};
+  P2.chat=function(){try{if(window.Notification&&Notification.permission==='default')Notification.requestPermission()}catch(e){}P2.box.style.display='block';row.style.display='flex';end.style.display='block';mk.style.display=nm.style.display=intro.style.display=promo.style.display='none'};
   function inv(){return '🔐 '+(P2.name||'आपका दोस्त')+' आपसे Quantum Sathi पर बात करना चाहते हैं।\n👇 यह लिंक दबाएँ, सीधे बातचीत शुरू होगी:\nhttps://ranbir80.github.io/?g='+P2.room}
   function shareInv(){var t=inv();if(navigator.share)navigator.share({text:t}).catch(function(){});else location.href='https://wa.me/?text='+encodeURIComponent(t)}
   again.onclick=shareInv;
@@ -564,6 +569,37 @@ $('p2Btn').onclick=function(){var w=el('div');w.style.lineHeight='1.6';
   panOpen('🔐 गुप्त बातचीत',w);if(P2.conn&&P2.conn.open){P2.chat();p2Msg('sys','बातचीत चालू है')}};
 
 (function(){try{var g=(location.search.match(/[?&]g=(\d{6})/)||[])[1];if(!g)return;history.replaceState(null,'',location.pathname);setTimeout(function(){$('p2Btn').onclick();p2Join(g)},1200)}catch(e){}})();
+/* v60: invite, guide, daily thought, p2 media */
+$('invBtn').onclick=function(){var t='🤖 Quantum Sathi AI — हमारा अपना मुफ़्त AI साथी!\n✅ हर सवाल का जवाब आपकी भाषा में\n✅ 🔐 मुफ़्त गुप्त बातचीत, बंद करते ही मिट जाती है\n✅ फ़ोटो पढ़ना, सरकारी योजना, पढ़ाई, कार्ड और बहुत कुछ\n👇 अभी खोलें:\nhttps://ranbir80.github.io/';if(navigator.share)navigator.share({text:t}).catch(function(){});else location.href='https://wa.me/?text='+encodeURIComponent(t)};
+var GUIDE=[['👋','Quantum Sathi में आपका स्वागत है!','नीचे बॉक्स में अपना सवाल लिखें और ➤ दबाएँ। आपकी भाषा में जवाब मिलेगा।'],['🎤','बोलकर पूछें','🎤 दबाकर बोलिए। 🔊 सुनें दबाने पर जवाब बोलकर सुनाया जाएगा।'],['➕','फ़ोटो और फ़ाइल','+ दबाकर फ़ोटो या PDF भेजें, Quantum Sathi उसे पढ़कर समझा देगी।'],['☰','मेनू में सब कुछ','ऊपर ☰ मेनू में 🔐 गुप्त बातचीत, कार्ड, अर्ज़ी, सरकारी योजना, कैलकुलेटर और बहुत कुछ है।']];
+function showGuide(){var i=0,o=el('div');o.style.cssText='position:fixed;inset:0;z-index:150;background:rgba(0,0,0,.75);display:flex;align-items:center;justify-content:center;padding:20px';
+  var bx=el('div');bx.style.cssText='background:var(--panel);border:1px solid var(--gold);border-radius:18px;padding:22px;max-width:360px;width:100%;text-align:center;line-height:1.6';o.appendChild(bx);
+  function draw(){var g=GUIDE[i];bx.innerHTML='';var ic=el('div',null,g[0]);ic.style.fontSize='46px';bx.appendChild(ic);var t=el('div',null,g[1]);t.style.cssText='font-size:19px;font-weight:700;color:var(--gold2);margin:6px 0';bx.appendChild(t);bx.appendChild(el('p',null,g[2]));
+    var dots=el('div',null,GUIDE.map(function(_,k){return k===i?'●':'○'}).join(' '));dots.style.cssText='color:var(--gold2);margin:8px 0';bx.appendChild(dots);
+    var r=el('div');r.style.cssText='display:flex;gap:8px;justify-content:center';var sk=el('button',null,'छोड़ें');var nx=el('button',null,i<GUIDE.length-1?'आगे ➜':'शुरू करें ✅');
+    [sk,nx].forEach(function(b){b.style.cssText='padding:10px 18px;border-radius:12px;border:1px solid var(--gold);font-size:15px;background:none;color:var(--ink)'});nx.style.background='var(--gold)';nx.style.color='#1a1300';
+    sk.onclick=function(){o.remove();put('qs_guided','1')};nx.onclick=function(){if(i<GUIDE.length-1){i++;draw()}else{o.remove();put('qs_guided','1')}};if(i<GUIDE.length-1)r.appendChild(sk);r.appendChild(nx);bx.appendChild(r)}
+  draw();document.body.appendChild(o)}
+$('guideBtn').onclick=function(){sheet.classList.remove('show');showGuide()};
+if(!get('qs_guided')&&!/[?&]g=/.test(location.search))setTimeout(function(){if(!hist.length)showGuide();else put('qs_guided','1')},900);
+
+function suvichar(){var SUVI=['मेहनत का फल हमेशा मीठा होता है।','जैसा बोओगे, वैसा काटोगे।','बूँद-बूँद से घड़ा भरता है।','अच्छे विचार ही अच्छे कर्म बनते हैं।','जहाँ चाह, वहाँ राह।','समय सबसे बड़ा धन है, इसे व्यर्थ न करें।','माता-पिता की सेवा सबसे बड़ा पुण्य है।','सच बोलने वाले को कभी डरना नहीं पड़ता।','पहाड़ जैसा धैर्य रखो, नदी जैसा बहते रहो।','ज्ञान बाँटने से बढ़ता है।','छोटी-छोटी खुशियों में ही बड़ा सुख है।','गिरकर उठने वाला ही आगे बढ़ता है।','प्रकृति की रक्षा, अपनी रक्षा है।','मीठी वाणी सबका मन जीत लेती है।','आज का काम कल पर मत छोड़ो।','जो दूसरों की मदद करता है, उसकी मदद भगवान करते हैं।','संगत अच्छी तो रंगत अच्छी।','स्वास्थ्य ही सबसे बड़ा धन है।','हर दिन कुछ नया सीखो।','धीरे-धीरे रे मना, धीरे सब कुछ होय।','एकता में ही बल है।','अपने गाँव और संस्कृति पर गर्व करो।','सपने वही सच होते हैं जिनके लिए जागा जाए।','गुस्से में लिया फ़ैसला अक्सर गलत होता है।','पढ़ाई वह खज़ाना है जिसे कोई चुरा नहीं सकता।','जल है तो कल है।','हँसते रहो, हँसाते रहो।','विनम्रता बड़ों का गहना है।','कोशिश करने वालों की कभी हार नहीं होती।','अच्छा सोचो, अच्छा होगा।'];var d=new Date(),n=Math.floor((d-new Date(d.getFullYear(),0,0))/864e5);return SUVI[n%SUVI.length]}
+/* p2 media helpers */
+function p2Media(who,kind,src){if(!P2.box)return;var d=el('div');d.style.cssText='margin:6px 0;display:flex;'+(who==='me'?'justify-content:flex-end':'justify-content:flex-start');var m;
+  if(kind==='img'){m=el('img');m.src=src;m.style.cssText='max-width:70%;border-radius:12px;border:1px solid var(--line)';m.onclick=function(){var a=document.createElement('a');a.href=src;a.download='gupt-photo.jpg';a.click()}}
+  else{m=document.createElement('audio');m.controls=true;m.src=src;m.style.maxWidth='80%'}
+  d.appendChild(m);P2.box.appendChild(d);P2.box.scrollTop=P2.box.scrollHeight}
+function p2Notify(t){try{if(document.hidden&&window.Notification&&Notification.permission==='granted')new Notification('🔐 Quantum Sathi गुप्त बातचीत',{body:t,icon:'logo-240.jpg'})}catch(e){}}
+function p2AddTools(row,ti){var ph=el('button',null,'📷'),mc=el('button',null,'🎙️');[ph,mc].forEach(function(b){b.style.cssText='flex:0 0 auto;padding:10px 10px;border-radius:10px;border:1px solid var(--gold);background:none;color:var(--gold2);font-size:16px'});
+  var fi=el('input');fi.type='file';fi.accept='image/*';fi.style.display='none';row.insertBefore(ph,ti);row.insertBefore(mc,ti);row.appendChild(fi);
+  ph.onclick=function(){if(!P2.conn||!P2.conn.open){alert('दोस्त अभी जुड़ा नहीं है।');return}fi.click()};
+  fi.onchange=function(){var f=fi.files[0];if(!f)return;var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){var s=Math.min(1,900/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);var u=c.toDataURL('image/jpeg',0.7);P2.conn.send({img:u});p2Media('me','img',u);p2Log('[📷 फ़ोटो भेजी]')};im.src=r.result};r.readAsDataURL(f);fi.value=''};
+  var rec=null,chunks=[],tmr=null;mc.onclick=function(){if(!P2.conn||!P2.conn.open){alert('दोस्त अभी जुड़ा नहीं है।');return}
+    if(rec&&rec.state==='recording'){rec.stop();return}
+    if(!navigator.mediaDevices||!window.MediaRecorder){alert('इस फ़ोन में आवाज़ संदेश नहीं चलेगा।');return}
+    navigator.mediaDevices.getUserMedia({audio:true}).then(function(st){chunks=[];rec=new MediaRecorder(st);rec.ondataavailable=function(e){if(e.data.size)chunks.push(e.data)};
+      rec.onstop=function(){clearTimeout(tmr);st.getTracks().forEach(function(t){t.stop()});mc.textContent='🎙️';mc.style.background='none';var bl=new Blob(chunks,{type:rec.mimeType||'audio/webm'});if(bl.size<800)return;var r=new FileReader();r.onload=function(){P2.conn.send({aud:r.result});p2Media('me','aud',r.result);p2Log('[🎙️ आवाज़ संदेश भेजा]')};r.readAsDataURL(bl)};
+      rec.start();mc.textContent='⏹️';mc.style.background='rgba(255,80,80,.3)';toast('🎙️ बोलिए… रोकने के लिए ⏹️ दबाएँ (1 मिनट तक)');tmr=setTimeout(function(){if(rec.state==='recording')rec.stop()},60000)}).catch(function(){alert('माइक की अनुमति दें।')})}}
 /* v34: menu/UI in chosen language */
 var UI={lang:'Hindi',cache:{},q:{},busy:false,t:0,D:/[\u0900-\u097F]/};
 function uiTarget(){return code()==='hi-IN'?'Hindi':lang}
@@ -646,6 +682,7 @@ function render(){
     [['🌾 खेती','सेब और मटर की खेती में इस मौसम क्या ध्यान रखें?'],['📚 पढ़ाई','मुझे गणित के प्रतिशत (percentage) आसान तरीके से समझाइए।'],['🏛️ सरकारी योजना','किसानों के लिए कौन-कौन सी सरकारी योजनाएँ हैं?'],['🔤 अनुवाद','"आपका दिन शुभ हो" को अंग्रेज़ी और गढ़वाली में बताइए।']].forEach(function(x){
       var b=document.createElement('button');b.className='chip';b.textContent=x[0];b.onclick=function(){send(x[1])};ch.appendChild(b)});
     d.appendChild(ch);
+    var sv=document.createElement('p');sv.className='teach';sv.textContent='🌸 आज का सुविचार: '+suvichar();d.appendChild(sv);
     log.appendChild(d);return;
   }
   var lu='';hist.forEach(function(h){bubble(h.role,h.text,h.thumb,false,h.q);if(h.role==='user')lu=String(h.text||'');else if(/कार्ड बनाएँ/.test(h.text||'')||(lu&&cardAsk(lu))){try{cardChip(lu||h.text)}catch(e){}lu=''}});
@@ -1436,7 +1473,7 @@ $('cardBtn').onclick=function(){openCard(-1)};
 function cardChip(t){var w=el('div','m a'),b=el('button','chip','🎉 कार्ड बनाएँ (मुफ़्त)');b.style.borderColor='var(--gold)';b.onclick=function(){openCard(cardGuess(t))};w.appendChild(b);log.appendChild(w);scroll()}
 
 /* auto update */
-var APP_VERSION='59';
+var APP_VERSION='60';
 (function(){
   var ok=('serviceWorker' in navigator)&&/github\.io|netlify\.app|localhost|127\.0\.0\.1/.test(location.hostname),reg=null,hadCtl=!!(navigator.serviceWorker&&navigator.serviceWorker.controller),reloading=false,hard=false;
   function typing(){return !!(inp.value.trim()||busy||listening||att||document.querySelector('#panM.show input:focus,#panM.show textarea:focus,#today input:focus'))}
