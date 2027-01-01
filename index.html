@@ -626,12 +626,13 @@ function openNews(topic){var T=[['top','🇮🇳 देश'],['uk','🏔️ उ�
 $('newsBtn').onclick=function(){openNews('top')};
 var EXAMS=[['upsc','UPSC (IAS/IPS)'],['ukpsc','UKPSC (उत्तराखंड PCS)'],['state','दूसरे राज्य का PCS'],['ssc','SSC (CGL, GD, MTS)'],['bank','बैंक (IBPS, SBI)'],['rail','रेलवे (RRB NTPC, Group D)'],['police','पुलिस और आर्मी (अग्निवीर)'],['teach','शिक्षक (CTET, UTET)'],['ukssc','UKSSSC (उत्तराखंड समूह-ग)']];
 function examName(){var k=get('qs_exam')||'upsc';for(var i=0;i<EXAMS.length;i++)if(EXAMS[i][0]===k)return EXAMS[i][1];return EXAMS[0][1]}
-function examAsk(vis,hid){panM.classList.remove('show');try{closeSheet()}catch(e){}send(vis,{hidden:hid+' परीक्षा: '+examName()+'. आसान हिंदी में, छोटे पैराग्राफ़ और पॉइंट में समझाइए। तथ्य पक्के हों; किसी बात पर पक्का न हों तो साफ़ कहें। राजनीतिक पक्ष न लें।'})}
+function examAsk(vis,hid){try{panM.classList.remove('show')}catch(e){}try{closeSheet()}catch(e){}if(typeof busy!=='undefined'&&busy){try{toast('⏳ पिछला जवाब आ रहा है, थोड़ा रुकिए')}catch(e){}}send(vis,{hidden:hid+' परीक्षा: '+examName()+'. आसान हिंदी में, छोटे पैराग्राफ़ और पॉइंट में समझाइए। तथ्य पक्के हों; किसी बात पर पक्का न हों तो साफ़ कहें। राजनीतिक पक्ष न लें।'})}
 function examStreak(){var t=new Date().toDateString(),l=get('qs_exq_d'),n=+(get('qs_exq_n')||0);if(l===t)return n;var y=new Date(Date.now()-864e5).toDateString();n=l===y?n+1:1;put('qs_exq_d',t);put('qs_exq_n',String(n));return n}
 function openExam(tab){if(tab==='eng'){panM.classList.remove('show');send('🗣️ अंग्रेज़ी बोलना सीखें',{hidden:'आप मेरे प्यारे अंग्रेज़ी टीचर बनिए। हिंदी में समझाकर रोज़ का एक छोटा पाठ: 5 काम के वाक्य (अंग्रेज़ी + हिंदी उच्चारण देवनागरी में + अर्थ), एक छोटा संवाद, फिर मुझसे 3 वाक्य बनवाइए और मेरी गलती प्यार से सुधारिए। आख़िर में पूछिए "अगला पाठ?"।'});return}var w=el('div');
   var top=el('p',null,'🎓 सपना बड़ा, तैयारी मुफ़्त! रोज़ थोड़ा-थोड़ा पढ़ें। यह AI से पढ़ाई है, कोई सरकारी कोर्स या सर्टिफ़िकेट नहीं।');top.style.cssText='font-size:14px;line-height:1.5';w.appendChild(top);
   var n=+(get('qs_exq_n')||0);if(n&&get('qs_exq_d')){var s=el('p',null,'🔥 आपकी पढ़ाई लगातार '+n+' दिन से चल रही है।');s.style.cssText='color:var(--gold2);font-weight:700';w.appendChild(s)}
-  w.appendChild(el('div','sub','परीक्षा चुनें'));var er=el('div','tdBtns');EXAMS.forEach(function(x){var b=el('button','chip'+((get('qs_exam')||'upsc')===x[0]?' fon':''),x[1]);b.onclick=function(){put('qs_exam',x[0]);openExam()};er.appendChild(b)});w.appendChild(er);
+  w.appendChild(el('div','sub','परीक्षा चुनें'));var er=el('div','tdBtns');EXAMS.forEach(function(x){var b=el('button','chip'+((get('qs_exam')||'upsc')===x[0]?' fon':''),x[1]);b.onclick=function(){put('qs_exam',x[0]);openExam('pick')};er.appendChild(b)});w.appendChild(er);
+  var picked=el('p',null,'✅ आपकी परीक्षा: '+examName()+'। अब नीचे से कोई भी बटन दबाइए, पढ़ाई तुरंत शुरू होगी।');picked.id='examPicked';picked.style.cssText='margin:10px 0 0;padding:10px;border-radius:10px;border:1.5px solid var(--gold);color:var(--gold2);font-weight:700;line-height:1.5';w.appendChild(picked);
   function sec(t,arr){w.appendChild(el('div','sub',t));var r=el('div','tdBtns');arr.forEach(function(x){var b=el('button','chip',x[0]);b.onclick=x[1];r.appendChild(b)});w.appendChild(r)}
   sec('रोज़ का अभ्यास',[
    ['📝 आज का क्विज़ (10 सवाल)',function(){var k=examStreak();examAsk('📝 आज का क्विज़ (दिन '+k+')','मुझे प्रारंभिक परीक्षा (Prelims) जैसे 10 बहुविकल्पीय सवाल दीजिए: इतिहास, भूगोल, राजव्यवस्था, अर्थव्यवस्था, विज्ञान, पर्यावरण और करेंट अफेयर्स मिलाकर। हर सवाल के 4 विकल्प (A, B, C, D)। अभी जवाब न बताएँ; मैं सब जवाब भेजूँ तब सही जवाब, मेरे नंबर और हर सवाल की एक लाइन की व्याख्या दीजिए।')}],
@@ -656,7 +657,7 @@ function openExam(tab){if(tab==='eng'){panM.classList.remove('show');send('🗣�
   w.appendChild(el('div','sub','मुफ़्त किताबें और आधिकारिक वेबसाइट'));var lr=el('div','tdBtns');
   [['📘 NCERT मुफ़्त किताबें','https://ncert.nic.in/textbook.php'],['🏛️ UPSC वेबसाइट','https://upsc.gov.in/'],['🏔️ UKPSC वेबसाइट','https://psc.uk.gov.in/']].forEach(function(x){var a=el('a','chip',x[0]);a.href=x[1];a.target='_blank';a.rel='noopener';a.style.textDecoration='none';lr.appendChild(a)});w.appendChild(lr);
   var sh=el('button','item','📤 तैयारी करने वाले दोस्तों को भेजें');sh.style.cssText='margin-top:12px;color:var(--gold2)';sh.onclick=function(){var t='🎓 IAS/IPS/PCS की मुफ़्त तैयारी: रोज़ क्विज़, पाठ, करेंट अफेयर्स और इंटरव्यू अभ्यास, हिंदी में। Quantum Sathi AI खोलें: '+location.origin+'/';location.href='https://wa.me/?text='+encodeURIComponent(t)};w.appendChild(sh);
-  panOpen('🎓 मुफ़्त पढ़ाई: IAS, PCS, सरकारी नौकरी',w)}
+  panOpen('🎓 मुफ़्त पढ़ाई: IAS, PCS, सरकारी नौकरी',w);if(tab==='pick'){try{toast('✅ '+examName()+' चुनी गई')}catch(e){}setTimeout(function(){var e=$('examPicked');if(e&&e.scrollIntoView)e.scrollIntoView({block:'start',behavior:'smooth'})},80)}}
 $('examBtn').onclick=function(){openExam()};
 
 
@@ -1542,7 +1543,7 @@ $('cardBtn').onclick=function(){openCard(-1)};
 function cardChip(t){var w=el('div','m a'),b=el('button','chip','🎉 कार्ड बनाएँ (मुफ़्त)');b.style.borderColor='var(--gold)';b.onclick=function(){openCard(cardGuess(t))};w.appendChild(b);log.appendChild(w);scroll()}
 
 /* auto update */
-var APP_VERSION='71';
+var APP_VERSION='72';
 (function(){
   var ok=('serviceWorker' in navigator)&&/github\.io|netlify\.app|localhost|127\.0\.0\.1/.test(location.hostname),reg=null,hadCtl=!!(navigator.serviceWorker&&navigator.serviceWorker.controller),reloading=false,hard=false;
   function typing(){return !!(inp.value.trim()||busy||listening||att||document.querySelector('#panM.show input:focus,#panM.show textarea:focus,#today input:focus'))}
