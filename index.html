@@ -254,7 +254,8 @@ html.light ::placeholder{color:#8a90a6}html.light .opt.on{color:#fff}
 <div class="modal" id="privM">
   <div class="mbox" style="border-color:var(--gold);max-height:80vh;overflow-y:auto;text-align:left">
     <h3 style="color:var(--gold2);text-align:center">🔒 गोपनीयता और नियम</h3>
-    <p><b>1. आपकी बातचीत:</b> आपकी चैट सिर्फ़ आपके अपने फ़ोन में सेव होती है। हम उसे किसी सर्वर पर जमा नहीं करते। ☰ मेनू से कभी भी पूरी तरह मिटा सकते हैं।</p>
+    <p><b>1. आपकी बातचीत:</b> AI से आपकी चैट सिर्फ़ आपके अपने फ़ोन में सेव होती है। हम उसे किसी सर्वर पर जमा नहीं करते। ☰ मेनू से कभी भी पूरी तरह मिटा सकते हैं।</p>
+    <p><b>🔐 गुप्त बातचीत:</b> दोस्त से की गई गुप्त बातचीत बंद करते ही आपके फ़ोन से मिट जाती है। सुरक्षा और कानून के लिए भेजे गए संदेश 180 दिन हमारे सुरक्षित रिकॉर्ड में रहते हैं, फिर अपने आप मिट जाते हैं। इन्हें न बेचा जाता है, न किसी को दिखाया जाता है; सिर्फ़ किसी गलत काम की जाँच में सरकारी एजेंसी की लिखित कानूनी माँग पर दिए जा सकते हैं।</p>
     <p><b>2. जवाब कैसे बनता है:</b> आपका सवाल जवाब बनाने के लिए Google की AI सेवा को भेजा जाता है। मुफ़्त सेवा में Google इसे अपनी सेवा सुधारने में इस्तेमाल कर सकता है, इसलिए कोई निजी जानकारी न लिखें।</p>
     <p><b>3. कभी न लिखें:</b> OTP, PIN, पासवर्ड, बैंक, कार्ड या आधार नंबर। ऐसा लिखने पर संदेश अपने आप रोक दिया जाता है।</p>
     <p><b>4. फ़ोटो:</b> फ़ोटो सिर्फ़ सवाल के जवाब के लिए भेजी जाती है। ऐप किसी व्यक्ति को चेहरे से नहीं पहचानता।</p>
@@ -1435,7 +1436,7 @@ $('cardBtn').onclick=function(){openCard(-1)};
 function cardChip(t){var w=el('div','m a'),b=el('button','chip','🎉 कार्ड बनाएँ (मुफ़्त)');b.style.borderColor='var(--gold)';b.onclick=function(){openCard(cardGuess(t))};w.appendChild(b);log.appendChild(w);scroll()}
 
 /* auto update */
-var APP_VERSION='58';
+var APP_VERSION='59';
 (function(){
   var ok=('serviceWorker' in navigator)&&/github\.io|netlify\.app|localhost|127\.0\.0\.1/.test(location.hostname),reg=null,hadCtl=!!(navigator.serviceWorker&&navigator.serviceWorker.controller),reloading=false,hard=false;
   function typing(){return !!(inp.value.trim()||busy||listening||att||document.querySelector('#panM.show input:focus,#panM.show textarea:focus,#today input:focus'))}
