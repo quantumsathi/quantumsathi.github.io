@@ -603,7 +603,7 @@ function render(){
     d.appendChild(ch);
     log.appendChild(d);return;
   }
-  hist.forEach(function(h){bubble(h.role,h.text,h.thumb,false,h.q)});
+  var lu='';hist.forEach(function(h){bubble(h.role,h.text,h.thumb,false,h.q);if(h.role==='user')lu=String(h.text||'');else if(/कार्ड बनाएँ/.test(h.text||'')||(lu&&cardAsk(lu))){try{cardChip(lu||h.text)}catch(e){}lu=''}});
 }
 function save(){if(hist.length>80)hist.splice(0,hist.length-80);if(!hist.length)return;
   if(!curId){curId='c'+Date.now();put('qs_cur',curId)}
@@ -1391,7 +1391,7 @@ $('cardBtn').onclick=function(){openCard(-1)};
 function cardChip(t){var w=el('div','m a'),b=el('button','chip','🎉 कार्ड बनाएँ (मुफ़्त)');b.style.borderColor='var(--gold)';b.onclick=function(){openCard(cardGuess(t))};w.appendChild(b);log.appendChild(w);scroll()}
 
 /* auto update */
-var APP_VERSION='49';
+var APP_VERSION='50';
 (function(){
   var ok=('serviceWorker' in navigator)&&/github\.io|netlify\.app|localhost|127\.0\.0\.1/.test(location.hostname),reg=null,hadCtl=!!(navigator.serviceWorker&&navigator.serviceWorker.controller),reloading=false,hard=false;
   function typing(){return !!(inp.value.trim()||busy||listening||att||document.querySelector('#panM.show input:focus,#panM.show textarea:focus,#today input:focus'))}
