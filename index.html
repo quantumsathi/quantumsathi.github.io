@@ -558,7 +558,7 @@ $('p2Btn').onclick=function(){var w=el('div');w.style.lineHeight='1.6';
       P2.peer.on('error',function(e){st.textContent='⚠️ नेटवर्क से नहीं जुड़ पाया, फिर कोशिश करें'})})};
   end.onclick=function(){if(confirm('बातचीत बंद करें? आपके फ़ोन से सारे संदेश मिट जाएँगे।')){p2End();panM.classList.remove('show')}};
   [nm,mk,st,P2.box,row,again,end].forEach(function(x){w.appendChild(x)});
-  var sf=el('p',null,'ℹ️ सुरक्षा और कानून के लिए संदेश 90 दिन तक सुरक्षित रखे जाते हैं और सिर्फ़ कानूनी माँग पर ही दिए जाते हैं। लिंक सिर्फ़ जान-पहचान वालों को भेजें, OTP/PIN/पैसे की बात कभी न करें।');sf.style.cssText='font-size:12px;color:var(--muted)';w.appendChild(sf);
+  var sf=el('p',null,'🔒 नियम व शर्तें: आपकी बातचीत गुप्त है। हम आपका डेटा न बेचते हैं, न किसी को दिखाते या देते हैं। सुरक्षा और कानून के लिए संदेश 180 दिन सुरक्षित रखे जाते हैं, और सिर्फ़ किसी गलत काम की जाँच में सरकारी एजेंसी की लिखित कानूनी माँग पर ही दिए जाते हैं। लिंक सिर्फ़ जान-पहचान वालों को भेजें, OTP/PIN/पैसे की बात कभी न करें।');sf.style.cssText='font-size:12px;color:var(--muted)';w.appendChild(sf);
   panOpen('🔐 गुप्त बातचीत',w);if(P2.conn&&P2.conn.open){P2.chat();p2Msg('sys','बातचीत चालू है')}};
 
 (function(){try{var g=(location.search.match(/[?&]g=(\d{6})/)||[])[1];if(!g)return;history.replaceState(null,'',location.pathname);setTimeout(function(){$('p2Btn').onclick();p2Join(g)},1200)}catch(e){}})();
@@ -1434,7 +1434,7 @@ $('cardBtn').onclick=function(){openCard(-1)};
 function cardChip(t){var w=el('div','m a'),b=el('button','chip','🎉 कार्ड बनाएँ (मुफ़्त)');b.style.borderColor='var(--gold)';b.onclick=function(){openCard(cardGuess(t))};w.appendChild(b);log.appendChild(w);scroll()}
 
 /* auto update */
-var APP_VERSION='54';
+var APP_VERSION='55';
 (function(){
   var ok=('serviceWorker' in navigator)&&/github\.io|netlify\.app|localhost|127\.0\.0\.1/.test(location.hostname),reg=null,hadCtl=!!(navigator.serviceWorker&&navigator.serviceWorker.controller),reloading=false,hard=false;
   function typing(){return !!(inp.value.trim()||busy||listening||att||document.querySelector('#panM.show input:focus,#panM.show textarea:focus,#today input:focus'))}
