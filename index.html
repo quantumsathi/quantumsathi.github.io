@@ -140,7 +140,7 @@ textarea{font-size:max(16px,var(--fs,16px))!important}
 
 html.light{--bg:#f6f3ea;--bg2:#ffffff;--panel:#ffffff;--line:#ddd3bd;--gold:#a9761a;--gold2:#8a5a00;--ink:#1f2433;--muted:#5d6580;--me:#dde9ff;--meb:#b9cff5}
 html.light .m.u .b{color:#1f2433}html.light #rep{background:rgba(0,0,0,.05)}html.light .hello .teach{color:#7a5200}html.light .m.a .b{color:var(--ink)}
-html.light ::placeholder{color:#8a90a6}
+html.light ::placeholder{color:#8a90a6}html.light .opt.on{color:#fff}
 </style><script>try{if(localStorage.getItem('qs_theme')==='light')document.documentElement.classList.add('light')}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;700&display=swap">
@@ -1274,7 +1274,7 @@ $('cardBtn').onclick=function(){openCard(-1)};
 function cardChip(t){var w=el('div','m a'),b=el('button','chip','🎉 कार्ड बनाएँ (मुफ़्त)');b.style.borderColor='var(--gold)';b.onclick=function(){openCard(cardGuess(t))};w.appendChild(b);log.appendChild(w);scroll()}
 
 /* auto update */
-var APP_VERSION='35';
+var APP_VERSION='36';
 (function(){
   var ok=('serviceWorker' in navigator)&&/github\.io|netlify\.app|localhost|127\.0\.0\.1/.test(location.hostname),reg=null,hadCtl=!!(navigator.serviceWorker&&navigator.serviceWorker.controller),reloading=false,hard=false;
   function typing(){return !!(inp.value.trim()||busy||listening||att||document.querySelector('#panM.show input:focus,#panM.show textarea:focus,#today input:focus'))}
