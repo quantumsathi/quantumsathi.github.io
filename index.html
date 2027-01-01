@@ -627,7 +627,7 @@ var UI={lang:'Hindi',cache:{},q:{},busy:false,t:0,D:/[\u0900-\u097F]/};
 function uiTarget(){return code()==='hi-IN'?'Hindi':lang}
 function uiLoad(l){try{UI.cache=JSON.parse(localStorage.getItem('qs_ui_'+l)||'{}')}catch(e){UI.cache={}}}
 function uiSave(){try{localStorage.setItem('qs_ui_'+UI.lang,JSON.stringify(UI.cache))}catch(e){}}
-function uiSkip(n){for(var p=n.parentNode;p&&p!==document.body;p=p.parentNode){if(p.id==='log'||p.id==='p2box'||p.tagName==='SCRIPT'||p.tagName==='STYLE'||p.tagName==='SELECT'||p.tagName==='OPTION'||p.tagName==='TEXTAREA'||p.isContentEditable)return true}return false}
+function uiSkip(n){for(var p=n.parentNode;p&&p!==document.body;p=p.parentNode){if(p.classList&&p.classList.contains('notr'))return true;if(p.classList&&p.classList.contains('hello'))return false;if(p.id==='log'||p.id==='p2box'||p.tagName==='SCRIPT'||p.tagName==='STYLE'||p.tagName==='SELECT'||p.tagName==='OPTION'||p.tagName==='TEXTAREA'||p.isContentEditable)return true}return false}
 function uiTr(s){var k=s.trim();if(!k||!UI.D.test(k))return s;if(UI.cache[k]){return s.replace(k,UI.cache[k])}UI.q[k]=1;return s}
 function uiScan(){
   var hi=UI.lang==='Hindi';
@@ -695,7 +695,7 @@ function render(){
   log.innerHTML='';
   if(!hist.length){
     var d=document.createElement('div');d.className='hello';
-    d.innerHTML='<img src="'+BIGLOGO+'" alt=""><h1></h1><h2></h2>';
+    d.innerHTML='<img src="'+BIGLOGO+'" alt=""><h1 class="notr"></h1><h2 class="notr"></h2>';
     d.querySelector('h1').textContent=HELLO[lang]||HELLO.Hindi;
     d.querySelector('h2').textContent=lang==='English'?'नमस्ते, मैं आपकी क्या मदद कर सकती हूँ?':HELLO.English;
     var BOLI={Jaunsari:'जौनसारी',Garhwali:'गढ़वाली',Kumaoni:'कुमाऊँनी',Pahari:'पहाड़ी',Bhojpuri:'भोजपुरी',Maithili:'मैथिली',Rajasthani:'राजस्थानी',Haryanvi:'हरियाणवी',Dogri:'डोगरी',Kashmiri:'कश्मीरी',Konkani:'कोंकणी',Sindhi:'सिंधी',Tibetan:'तिब्बती'};
@@ -705,7 +705,7 @@ function render(){
       var b=document.createElement('button');b.className='chip';b.textContent=x[0];b.onclick=function(){if(typeof x[1]==='function')x[1]();else send(x[1])};ch.appendChild(b)});
     d.appendChild(ch);
     var sv=document.createElement('p');sv.className='teach';sv.textContent='🌸 आज का सुविचार: '+suvichar();d.appendChild(sv);
-    log.appendChild(d);return;
+    log.appendChild(d);setTimeout(function(){try{uiKick()}catch(e){}},60);return;
   }
   var lu='';hist.forEach(function(h){bubble(h.role,h.text,h.thumb,false,h.q);if(h.role==='user')lu=String(h.text||'');else if(/कार्ड बनाएँ/.test(h.text||'')||(lu&&cardAsk(lu))){try{cardChip(lu||h.text)}catch(e){}lu=''}});
 }
@@ -1495,7 +1495,7 @@ $('cardBtn').onclick=function(){openCard(-1)};
 function cardChip(t){var w=el('div','m a'),b=el('button','chip','🎉 कार्ड बनाएँ (मुफ़्त)');b.style.borderColor='var(--gold)';b.onclick=function(){openCard(cardGuess(t))};w.appendChild(b);log.appendChild(w);scroll()}
 
 /* auto update */
-var APP_VERSION='67';
+var APP_VERSION='68';
 (function(){
   var ok=('serviceWorker' in navigator)&&/github\.io|netlify\.app|localhost|127\.0\.0\.1/.test(location.hostname),reg=null,hadCtl=!!(navigator.serviceWorker&&navigator.serviceWorker.controller),reloading=false,hard=false;
   function typing(){return !!(inp.value.trim()||busy||listening||att||document.querySelector('#panM.show input:focus,#panM.show textarea:focus,#today input:focus'))}
