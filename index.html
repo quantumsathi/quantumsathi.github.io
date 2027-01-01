@@ -222,6 +222,7 @@ html.light ::placeholder{color:#8a90a6}html.light .opt.on{color:#fff}
     <button class="item" id="quizBtn">📚 पढ़ाई और क्विज़</button>
     <button class="item" id="handsBtn">🎙️ बिना हाथ बातचीत</button>
     <button class="item" id="bakBtn">💾 बैकअप और वापसी</button>
+    <button class="item" id="p2Btn" style="color:var(--gold2)">🔐 गुप्त बातचीत (ट्रायल)</button>
     <button class="item" id="pinBtn">🔒 चैट लॉक (PIN)</button>
     <button class="item" id="calcBtn">🧮 कैलकुलेटर</button>
     <button class="item" id="trBtn">🌐 अनुवाद मोड</button>
@@ -485,7 +486,7 @@ function ansPic(t){var txt=String(t).replace(/[*#]+/g,'').replace(/\n{3,}/g,'\n\
   var im=new Image();im.onload=function(){g.save();g.beginPath();g.arc(P+45,105,45,0,7);g.clip();g.drawImage(im,P,60,90,90);g.restore();fin()};im.onerror=fin;im.src=BIGLOGO}
 /* features list */
 $('featBtn').onclick=function(){var w=el('div');w.style.lineHeight='1.6';
-  var F=[['💬','किसी भी भाषा में बात','88 भाषाएँ, गढ़वाली, कुमाऊँनी, जौनसारी भी। ऊपर भाषा चुनें, मेनू भी उसी भाषा में आ जाता है।'],['🎤','बोलकर पूछें, सुनकर जवाब','🎤 दबाकर बोलिए। लड़की या लड़के की आवाज़, धीमी या तेज़ गति।'],['🎙️','बिना हाथ बातचीत','लगातार बोलकर बात करें, खेत या रास्ते में काम आए।'],['📷','फ़ोटो और PDF से पूछें','फ़ोटो भेजकर सवाल पूछें, फ़ोटो का लिखा पढ़वाएँ और अनुवाद करवाएँ।'],['↩️','पुराने संदेश का जवाब','किसी संदेश को दबाकर रखें: जवाब दें, कॉपी करें या फ़ोटो बनाकर भेजें।'],['🌐','अनुवाद मोड','जो लिखें उसका दूसरी भाषा में अनुवाद।'],['🏛️','सरकारी योजना मदद','आपके काम की योजनाएँ और ज़रूरी कागज़।'],['📚','पढ़ाई और क्विज़','बच्चों के लिए कक्षा के हिसाब से सवाल-जवाब का खेल।'],['📝','अर्ज़ी/पत्र','छुट्टी, शिकायत, बैंक जैसे पत्र बनाकर PDF में शेयर करें।'],['🎉','शुभकामना कार्ड','त्योहार, जन्मदिन के सुंदर कार्ड मुफ़्त बनाएँ।'],['📅','आज का दिन और मौसम','तारीख़, त्योहार और आपके इलाक़े का मौसम।'],['📍','मेरे पास','पास के अस्पताल, ATM, पेट्रोल पंप, मंदिर नक्शे पर।'],['⏰','याद दिलाएँ','दवाई या काम का समय, फ़ोन याद दिलाएगा।'],['🧮','कैलकुलेटर और ⭐ शॉर्टकट','बार-बार के सवाल एक दबाव में।'],['📞','सहायता (Support)','कोई भी दिक्कत या शिकायत हो तो quantumsathi@gmail.com पर या मेनू से संदेश भेजें।'],['🆘','ज़रूरी नंबर','पुलिस, एम्बुलेंस, महिला हेल्पलाइन, बिना नेट भी।'],['🧠','आपको याद रखती है','आपका नाम, गाँव, पसंद याद रखती है। सब आपके फ़ोन में, कभी भी मिटाएँ।'],['🔒','चैट लॉक (PIN)','4 अंकों के PIN से अपनी बातचीत छुपाकर रखें।'],['💾','बैकअप और वापसी','नया फ़ोन लें तो सारी बातचीत वापस।'],['🎨','अपनी पसंद का रंग','डार्क, लाइट और चैट स्क्रीन का कोई भी रंग।'],['📄','PDF और शेयर','पूरी बातचीत PDF बनाकर WhatsApp पर भेजें।'],['🔒','सुरक्षित','OTP, PIN, आधार जैसी बातें अपने आप रुक जाती हैं। चैट सर्वर पर नहीं जाती।'],['🎁','रोज़ 100 सवाल मुफ़्त','और चाहिए तो ₹50 में 100 सवाल।']];
+  var F=[['💬','किसी भी भाषा में बात','88 भाषाएँ, गढ़वाली, कुमाऊँनी, जौनसारी भी। ऊपर भाषा चुनें, मेनू भी उसी भाषा में आ जाता है।'],['🎤','बोलकर पूछें, सुनकर जवाब','🎤 दबाकर बोलिए। लड़की या लड़के की आवाज़, धीमी या तेज़ गति।'],['🎙️','बिना हाथ बातचीत','लगातार बोलकर बात करें, खेत या रास्ते में काम आए।'],['📷','फ़ोटो और PDF से पूछें','फ़ोटो भेजकर सवाल पूछें, फ़ोटो का लिखा पढ़वाएँ और अनुवाद करवाएँ।'],['↩️','पुराने संदेश का जवाब','किसी संदेश को दबाकर रखें: जवाब दें, कॉपी करें या फ़ोटो बनाकर भेजें।'],['🌐','अनुवाद मोड','जो लिखें उसका दूसरी भाषा में अनुवाद।'],['🏛️','सरकारी योजना मदद','आपके काम की योजनाएँ और ज़रूरी कागज़।'],['📚','पढ़ाई और क्विज़','बच्चों के लिए कक्षा के हिसाब से सवाल-जवाब का खेल।'],['📝','अर्ज़ी/पत्र','छुट्टी, शिकायत, बैंक जैसे पत्र बनाकर PDF में शेयर करें।'],['🎉','शुभकामना कार्ड','त्योहार, जन्मदिन के सुंदर कार्ड मुफ़्त बनाएँ।'],['📅','आज का दिन और मौसम','तारीख़, त्योहार और आपके इलाक़े का मौसम।'],['📍','मेरे पास','पास के अस्पताल, ATM, पेट्रोल पंप, मंदिर नक्शे पर।'],['⏰','याद दिलाएँ','दवाई या काम का समय, फ़ोन याद दिलाएगा।'],['🧮','कैलकुलेटर और ⭐ शॉर्टकट','बार-बार के सवाल एक दबाव में।'],['📞','सहायता (Support)','कोई भी दिक्कत या शिकायत हो तो quantumsathi@gmail.com पर या मेनू से संदेश भेजें।'],['🆘','ज़रूरी नंबर','पुलिस, एम्बुलेंस, महिला हेल्पलाइन, बिना नेट भी।'],['🧠','आपको याद रखती है','आपका नाम, गाँव, पसंद याद रखती है। सब आपके फ़ोन में, कभी भी मिटाएँ।'],['🔐','गुप्त बातचीत (ट्रायल)','दोस्त के साथ 6 अंकों के कोड से सीधे फ़ोन से फ़ोन बात, कहीं सेव नहीं होती। ✨ से संदेश सुंदर बनाएँ।'],['🔒','चैट लॉक (PIN)','4 अंकों के PIN से अपनी बातचीत छुपाकर रखें।'],['💾','बैकअप और वापसी','नया फ़ोन लें तो सारी बातचीत वापस।'],['🎨','अपनी पसंद का रंग','डार्क, लाइट और चैट स्क्रीन का कोई भी रंग।'],['📄','PDF और शेयर','पूरी बातचीत PDF बनाकर WhatsApp पर भेजें।'],['🔒','सुरक्षित','OTP, PIN, आधार जैसी बातें अपने आप रुक जाती हैं। चैट सर्वर पर नहीं जाती।'],['🎁','रोज़ 100 सवाल मुफ़्त','और चाहिए तो ₹50 में 100 सवाल।']];
   F.forEach(function(x){var d=el('div');d.style.cssText='padding:9px 0;border-bottom:1px solid var(--line)';var b=el('b',null,x[0]+' '+x[1]);b.style.color='var(--gold2)';d.appendChild(b);d.appendChild(el('div',null,x[2]));w.appendChild(d)});
   var sh=el('button','item','📤 दोस्तों को ऐप भेजें');sh.style.color='var(--gold2)';sh.onclick=function(){var u='https://ranbir80.github.io/';if(navigator.share)navigator.share({text:u}).catch(function(){});else{navigator.clipboard&&navigator.clipboard.writeText(u);toast('📋 लिंक कॉपी हो गया')}};w.appendChild(sh);
   panOpen('✨ Quantum Sathi की खासियत',w)};
@@ -519,12 +520,51 @@ $('pinBtn').onclick=function(){var w=el('div');w.style.lineHeight='1.6';var on=!
   if(on){var f=el('button','item','🔓 लॉक बंद करें');f.onclick=function(){var v=prompt('लॉक बंद करने के लिए अभी का PIN डालें');if(!v)return;pinHash(v,function(hh){if(hh===get('qs_pin')){try{localStorage.removeItem('qs_pin')}catch(e){}panM.classList.remove('show');toast('🔓 लॉक बंद हो गया')}else alert('गलत PIN')})};w.appendChild(f)}
   w.appendChild(el('p',null,'⚠️ PIN भूल गए तो सुरक्षा के लिए बातचीत मिटाकर ही ऐप खुलेगा। चाहें तो पहले 💾 बैकअप बना लें।'));
   panOpen('🔒 चैट लॉक (PIN)',w)};
+/* v51: secret P2P chat (trial) */
+var P2={peer:null,conn:null,name:get('qs_p2name')||'',box:null};
+function p2Load(cb){if(window.Peer)return cb();var s=document.createElement('script');s.src='https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js';s.onload=cb;s.onerror=function(){alert('गुप्त बातचीत अभी नहीं खुल पाई। इंटरनेट जाँचकर फिर कोशिश करें।')};document.head.appendChild(s)}
+function p2End(silent){try{P2.conn&&P2.conn.close()}catch(e){}try{P2.peer&&P2.peer.destroy()}catch(e){}P2.conn=null;P2.peer=null;if(!silent)toast('🔐 गुप्त बातचीत बंद हो गई')}
+function p2Msg(who,t){if(!P2.box)return;var d=el('div');d.style.cssText='margin:6px 0;display:flex;'+(who==='me'?'justify-content:flex-end':'justify-content:flex-start');var b=el('div',null,t);b.style.cssText='max-width:80%;padding:8px 12px;border-radius:14px;white-space:pre-wrap;word-break:break-word;'+(who==='me'?'background:var(--me);border:1px solid var(--meb)':who==='sys'?'background:none;color:var(--muted);font-size:13px;text-align:center;max-width:100%':'background:var(--panel);border:1px solid var(--line)');d.appendChild(b);P2.box.appendChild(d);P2.box.scrollTop=P2.box.scrollHeight}
+function p2Wire(c){P2.conn=c;c.on('open',function(){p2Msg('sys','✅ जुड़ गए। अब आपकी बात सीधे दूसरे फ़ोन पर जाएगी, कहीं सेव नहीं होगी।');try{c.send({n:P2.name||'दोस्त',hello:1})}catch(e){}});
+  c.on('data',function(d){if(!d)return;if(d.hello){p2Msg('sys','👤 '+String(d.n||'दोस्त').slice(0,30)+' जुड़ गए');return}if(d.t){p2Msg('them',String(d.t).slice(0,2000));try{navigator.vibrate&&navigator.vibrate(40)}catch(e){}}});
+  c.on('close',function(){p2Msg('sys','❌ दूसरी तरफ़ से बातचीत बंद हो गई।')});c.on('error',function(){p2Msg('sys','⚠️ जुड़ने में दिक्कत आई।')})}
+$('p2Btn').onclick=function(){var w=el('div');w.style.lineHeight='1.6';
+  w.appendChild(el('p',null,'दो लोग एक ही कोड से सीधे फ़ोन से फ़ोन बात करें। बात कहीं सर्वर पर सेव नहीं होती, बंद करते ही मिट जाती है। दोनों का एक साथ ऑनलाइन होना ज़रूरी है। (ट्रायल)'));
+  var nm=el('input');nm.placeholder='आपका नाम (दूसरे को दिखेगा)';nm.maxLength=30;nm.value=P2.name;
+  var cd=el('input');cd.placeholder='दोस्त का 6 अंकों का कोड';cd.inputMode='numeric';cd.maxLength=6;
+  [nm,cd].forEach(function(x){x.style.cssText='width:100%;box-sizing:border-box;margin:6px 0;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);color:var(--ink);font-size:16px'});
+  var mk=el('button','item','🆕 नया कोड बनाएँ (दोस्त को भेजें)');mk.style.color='var(--gold2)';var jn=el('button','item','🔗 कोड से जुड़ें');
+  var st=el('div');st.style.cssText='margin:8px 0;color:var(--gold2);font-weight:700';
+  P2.box=el('div');P2.box.id='p2box';P2.box.style.cssText='height:42vh;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:8px;margin:8px 0;display:none';
+  var row=el('div');row.style.cssText='display:none;gap:6px;align-items:center';var ti=el('input');ti.placeholder='संदेश लिखें...';ti.maxLength=2000;ti.style.cssText='flex:1;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);color:var(--ink);font-size:16px';
+  var ai=el('button',null,'✨');ai.title='AI से संदेश सुंदर बनाएँ';var sd=el('button',null,'➤');[ai,sd].forEach(function(b){b.style.cssText='padding:10px 14px;border-radius:10px;border:1px solid var(--gold);background:none;color:var(--gold2);font-size:16px'});
+  row.appendChild(ti);row.appendChild(ai);row.appendChild(sd);
+  var end=el('button','item','✖️ गुप्त बातचीत बंद करें');end.style.display='none';
+  function chatMode(){P2.box.style.display='block';row.style.display='flex';end.style.display='block';mk.style.display=jn.style.display=cd.style.display=nm.style.display='none'}
+  function saveName(){P2.name=nm.value.trim();put('qs_p2name',P2.name)}
+  function doSend(){var t=ti.value.trim();if(!t)return;if(SECRET.test(t)){alert('OTP, PIN, पासवर्ड या कार्ड नंबर कभी न भेजें।');return}if(!P2.conn||!P2.conn.open){alert('अभी कोई जुड़ा नहीं है।');return}P2.conn.send({t:t});p2Msg('me',t);ti.value=''}
+  sd.onclick=doSend;ti.onkeydown=function(e){if(e.key==='Enter')doSend()};
+  ai.onclick=function(){var t=ti.value.trim();if(!t){toast('पहले कुछ लिखें');return}ai.disabled=true;ai.textContent='…';
+    call('ask',{history:[{role:'user',text:'TASK: Rewrite this chat message to sound nicer and clearer, same language and meaning, short, add 1 fitting emoji. Reply with ONLY the rewritten message.\n'+t}],lang:lang,voice:'female',memory:''},function(r){ai.disabled=false;ai.textContent='✨';if(r&&r.ok&&r.text)ti.value=String(r.text).trim().replace(/^["“]|["”]$/g,'')},function(){ai.disabled=false;ai.textContent='✨'})};
+  mk.onclick=function(){saveName();p2End(true);var code=String(Math.floor(100000+Math.random()*900000));st.textContent='⏳ कोड बन रहा है...';
+    p2Load(function(){P2.peer=new Peer('qsai-'+code);P2.peer.on('open',function(){st.textContent='🔢 आपका कोड: '+code+' — दोस्त को भेजें, उसके जुड़ने का इंतज़ार...';chatMode();p2Msg('sys','दोस्त के जुड़ने का इंतज़ार है। कोड: '+code);
+      if(navigator.share)navigator.share({text:'Quantum Sathi पर मुझसे गुप्त बातचीत करें 🔐\nऐप खोलें: https://ranbir80.github.io/\n☰ मेनू → 🔐 गुप्त बातचीत → कोड डालें: '+code}).catch(function(){})});
+      P2.peer.on('connection',function(c){if(P2.conn&&P2.conn.open){c.close();return}p2Wire(c);st.textContent='🔐 गुप्त बातचीत चालू'});
+      P2.peer.on('error',function(e){st.textContent='⚠️ दिक्कत: '+(e&&e.type==='unavailable-id'?'कोड पहले से इस्तेमाल में है, फिर बनाएँ':'नेटवर्क से नहीं जुड़ पाया')})})};
+  jn.onclick=function(){saveName();var code=cd.value.replace(/\D/g,'');if(code.length!==6){alert('6 अंकों का कोड डालें।');return}p2End(true);st.textContent='⏳ जुड़ रहे हैं...';
+    p2Load(function(){P2.peer=new Peer();P2.peer.on('open',function(){var c=P2.peer.connect('qsai-'+code,{reliable:true});p2Wire(c);chatMode();st.textContent='🔐 गुप्त बातचीत';
+      setTimeout(function(){if(!c.open)p2Msg('sys','⚠️ अभी नहीं जुड़ पाए। कोड सही है? दोस्त का ऐप खुला है? कुछ नेटवर्क पर यह काम नहीं करता।')},15000)});
+      P2.peer.on('error',function(e){st.textContent='⚠️ '+(e&&e.type==='peer-unavailable'?'यह कोड अभी चालू नहीं है':'नेटवर्क से नहीं जुड़ पाया')})})};
+  end.onclick=function(){if(confirm('गुप्त बातचीत बंद करें? सारे संदेश मिट जाएँगे।')){p2End();panM.classList.remove('show')}};
+  [nm,cd,mk,jn,st,P2.box,row,end].forEach(function(x){w.appendChild(x)});
+  var sf=el('p',null,'⚠️ कोड सिर्फ़ जान-पहचान वालों को दें। कोई गलत बात करे तो तुरंत बंद करें। OTP/PIN/पैसे की बात कभी न करें।');sf.style.cssText='font-size:12px;color:var(--muted)';w.appendChild(sf);
+  panOpen('🔐 गुप्त बातचीत (ट्रायल)',w);if(P2.conn&&P2.conn.open){chatMode();p2Msg('sys','बातचीत चालू है')}};
 /* v34: menu/UI in chosen language */
 var UI={lang:'Hindi',cache:{},q:{},busy:false,t:0,D:/[\u0900-\u097F]/};
 function uiTarget(){return code()==='hi-IN'?'Hindi':lang}
 function uiLoad(l){try{UI.cache=JSON.parse(localStorage.getItem('qs_ui_'+l)||'{}')}catch(e){UI.cache={}}}
 function uiSave(){try{localStorage.setItem('qs_ui_'+UI.lang,JSON.stringify(UI.cache))}catch(e){}}
-function uiSkip(n){for(var p=n.parentNode;p&&p!==document.body;p=p.parentNode){if(p.id==='log'||p.tagName==='SCRIPT'||p.tagName==='STYLE'||p.tagName==='SELECT'||p.tagName==='OPTION'||p.tagName==='TEXTAREA'||p.isContentEditable)return true}return false}
+function uiSkip(n){for(var p=n.parentNode;p&&p!==document.body;p=p.parentNode){if(p.id==='log'||p.id==='p2box'||p.tagName==='SCRIPT'||p.tagName==='STYLE'||p.tagName==='SELECT'||p.tagName==='OPTION'||p.tagName==='TEXTAREA'||p.isContentEditable)return true}return false}
 function uiTr(s){var k=s.trim();if(!k||!UI.D.test(k))return s;if(UI.cache[k]){return s.replace(k,UI.cache[k])}UI.q[k]=1;return s}
 function uiScan(){
   var hi=UI.lang==='Hindi';
@@ -1391,7 +1431,7 @@ $('cardBtn').onclick=function(){openCard(-1)};
 function cardChip(t){var w=el('div','m a'),b=el('button','chip','🎉 कार्ड बनाएँ (मुफ़्त)');b.style.borderColor='var(--gold)';b.onclick=function(){openCard(cardGuess(t))};w.appendChild(b);log.appendChild(w);scroll()}
 
 /* auto update */
-var APP_VERSION='50';
+var APP_VERSION='51';
 (function(){
   var ok=('serviceWorker' in navigator)&&/github\.io|netlify\.app|localhost|127\.0\.0\.1/.test(location.hostname),reg=null,hadCtl=!!(navigator.serviceWorker&&navigator.serviceWorker.controller),reloading=false,hard=false;
   function typing(){return !!(inp.value.trim()||busy||listening||att||document.querySelector('#panM.show input:focus,#panM.show textarea:focus,#today input:focus'))}
