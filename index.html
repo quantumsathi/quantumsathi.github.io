@@ -384,8 +384,46 @@ var SECRET={test:function(s){var kw=/(otp|\bpin\b|cvv|upi pin|ओटीपी|�
 
 var sel=$('lang');
 LANGS.forEach(function(l){var o=document.createElement('option');o.value=l[0];o.textContent=l[1];if(l[0]===lang)o.selected=true;sel.appendChild(o)});
-sel.onchange=function(){lang=sel.value;put(K.lang,lang);if(!hist.length)render()};
+sel.onchange=function(){lang=sel.value;put(K.lang,lang);if(!hist.length)render();uiApply()};
 function code(){for(var i=0;i<LANGS.length;i++)if(LANGS[i][0]===lang)return LANGS[i][2];return 'hi-IN'}
+/* v34: menu/UI in chosen language */
+var UI={lang:'Hindi',cache:{},q:{},busy:false,t:0,D:/[\u0900-\u097F]/};
+function uiTarget(){return code()==='hi-IN'?'Hindi':lang}
+function uiLoad(l){try{UI.cache=JSON.parse(localStorage.getItem('qs_ui_'+l)||'{}')}catch(e){UI.cache={}}}
+function uiSave(){try{localStorage.setItem('qs_ui_'+UI.lang,JSON.stringify(UI.cache))}catch(e){}}
+function uiSkip(n){for(var p=n.parentNode;p&&p!==document.body;p=p.parentNode){if(p.id==='log'||p.tagName==='SCRIPT'||p.tagName==='STYLE'||p.tagName==='SELECT'||p.tagName==='OPTION'||p.tagName==='TEXTAREA'||p.isContentEditable)return true}return false}
+function uiTr(s){var k=s.trim();if(!k||!UI.D.test(k))return s;if(UI.cache[k]){return s.replace(k,UI.cache[k])}UI.q[k]=1;return s}
+function uiScan(){
+  var hi=UI.lang==='Hindi';
+  var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,null,false),n,L=[];
+  while(n=w.nextNode())L.push(n);
+  L.forEach(function(n){if(uiSkip(n))return;
+    if(n.__o===undefined){if(!UI.D.test(n.nodeValue))return;n.__o=n.nodeValue}
+    else if(n.nodeValue!==n.__t){if(UI.D.test(n.nodeValue))n.__o=n.nodeValue;else return}
+    var v=hi?n.__o:uiTr(n.__o);if(n.nodeValue!==v)n.nodeValue=v;n.__t=v});
+  var E=document.querySelectorAll('[placeholder],[aria-label],[title]');
+  for(var i=0;i<E.length;i++){var e=E[i];if(uiSkip(e.firstChild||e)&&e.closest&&e.closest('#log'))continue;
+    ['placeholder','aria-label','title'].forEach(function(a){var c=e.getAttribute(a);if(c===null)return;var ok='__o_'+a;
+      if(e[ok]===undefined||(c!==e['__t_'+a]&&UI.D.test(c))){if(!UI.D.test(c))return;e[ok]=c}
+      var v=hi?e[ok]:uiTr(e[ok]);if(c!==v)e.setAttribute(a,v);e['__t_'+a]=v})}
+  if(!hi)uiFetch();
+}
+function uiFetch(){
+  if(UI.busy)return;var ks=Object.keys(UI.q).filter(function(k){return !UI.cache[k]}).slice(0,50);UI.q={};
+  if(!ks.length)return;UI.busy=true;var want=UI.lang;
+  var p='TRANSLATE-ONLY TASK for app screen labels. Translate each item of this JSON array from Hindi into '+want+'. Keep emojis, numbers, links, symbols and English words as they are. Keep it short and simple. Reply with ONLY a JSON array of the same length, no other words.\n'+JSON.stringify(ks);
+  call('ask',{history:[{role:'user',text:p}],lang:want,voice:'female',memory:''},function(r){UI.busy=false;
+    try{var t=String(r.text||''),a=JSON.parse(t.slice(t.indexOf('['),t.lastIndexOf(']')+1));
+      if(want===UI.lang&&a.length===ks.length){ks.forEach(function(k,i){if(typeof a[i]==='string'&&a[i].trim())UI.cache[k]=a[i].trim()});uiSave();uiScan()}}catch(e){}
+  },function(){UI.busy=false});
+}
+function uiKick(){clearTimeout(UI.t);UI.t=setTimeout(uiScan,250)}
+function uiApply(){var l=uiTarget();if(l!==UI.lang){UI.lang=l;UI.q={};uiLoad(l)}
+  document.documentElement.lang=(code()||'hi-IN').split('-')[0];uiScan()}
+(function(){try{new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){var t=ms[i].target;if(t&&(t.id==='log'||(t.closest&&t.closest('#log'))))continue;uiKick();return}}).observe(document.body,{childList:true,subtree:true,characterData:true})}catch(e){}
+  ['alert','confirm','prompt'].forEach(function(f){var o=window[f];if(!o)return;window[f]=function(m){if(UI.lang!=='Hindi'&&typeof m==='string'){var parts=m.split('\n').map(function(x){return uiTr(x)});uiFetch();m=parts.join('\n')}return o.apply(window,[m].concat([].slice.call(arguments,1)))}});
+  setTimeout(uiApply,50)})();
+
 
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
 function fmt1(s){var h=esc(s);h=h.replace(/[*][*]([^*]+)[*][*]/g,'<b>$1</b>');return h.replace(/^[ ]*[#]+[ ]*/gm,'').replace(/^[ ]*[*][ ]+/gm,'• ').replace(/[*_`]/g,'')}
@@ -1220,7 +1258,7 @@ $('cardBtn').onclick=function(){openCard(-1)};
 function cardChip(t){var w=el('div','m a'),b=el('button','chip','🎉 कार्ड बनाएँ (मुफ़्त)');b.style.borderColor='var(--gold)';b.onclick=function(){openCard(cardGuess(t))};w.appendChild(b);log.appendChild(w);scroll()}
 
 /* auto update */
-var APP_VERSION='33';
+var APP_VERSION='34';
 (function(){
   var ok=('serviceWorker' in navigator)&&/github\.io|netlify\.app|localhost|127\.0\.0\.1/.test(location.hostname),reg=null,hadCtl=!!(navigator.serviceWorker&&navigator.serviceWorker.controller),reloading=false,hard=false;
   function typing(){return !!(inp.value.trim()||busy||listening||att||document.querySelector('#panM.show input:focus,#panM.show textarea:focus,#today input:focus'))}
