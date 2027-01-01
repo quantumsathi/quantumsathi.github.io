@@ -536,8 +536,8 @@ $('p2Btn').onclick=function(){var w=el('div');w.style.lineHeight='1.6';
   var mk=el('button','item','🆕 नया कोड बनाएँ (दोस्त को भेजें)');mk.style.color='var(--gold2)';var jn=el('button','item','🔗 कोड से जुड़ें');
   var st=el('div');st.style.cssText='margin:8px 0;color:var(--gold2);font-weight:700';
   P2.box=el('div');P2.box.id='p2box';P2.box.style.cssText='height:42vh;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:8px;margin:8px 0;display:none';
-  var row=el('div');row.style.cssText='display:none;gap:6px;align-items:center';var ti=el('input');ti.placeholder='संदेश लिखें...';ti.maxLength=2000;ti.style.cssText='flex:1;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);color:var(--ink);font-size:16px';
-  var ai=el('button',null,'✨');ai.title='AI से संदेश सुंदर बनाएँ';var sd=el('button',null,'➤');[ai,sd].forEach(function(b){b.style.cssText='padding:10px 14px;border-radius:10px;border:1px solid var(--gold);background:none;color:var(--gold2);font-size:16px'});
+  var row=el('div');row.style.cssText='display:none;gap:6px;align-items:center';var ti=el('input');ti.placeholder='संदेश लिखें...';ti.maxLength=2000;ti.style.cssText='flex:1;min-width:0;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);color:var(--ink);font-size:16px';
+  var ai=el('button',null,'✨');ai.title='AI से संदेश सुंदर बनाएँ';var sd=el('button',null,'➤');[ai,sd].forEach(function(b){b.style.cssText='flex:0 0 auto;padding:10px 12px;border-radius:10px;border:1px solid var(--gold);background:none;color:var(--gold2);font-size:16px'});
   row.appendChild(ti);row.appendChild(ai);row.appendChild(sd);
   var end=el('button','item','✖️ गुप्त बातचीत बंद करें');end.style.display='none';
   function chatMode(){P2.box.style.display='block';row.style.display='flex';end.style.display='block';mk.style.display=jn.style.display=cd.style.display=nm.style.display='none'}
@@ -1431,7 +1431,7 @@ $('cardBtn').onclick=function(){openCard(-1)};
 function cardChip(t){var w=el('div','m a'),b=el('button','chip','🎉 कार्ड बनाएँ (मुफ़्त)');b.style.borderColor='var(--gold)';b.onclick=function(){openCard(cardGuess(t))};w.appendChild(b);log.appendChild(w);scroll()}
 
 /* auto update */
-var APP_VERSION='51';
+var APP_VERSION='52';
 (function(){
   var ok=('serviceWorker' in navigator)&&/github\.io|netlify\.app|localhost|127\.0\.0\.1/.test(location.hostname),reg=null,hadCtl=!!(navigator.serviceWorker&&navigator.serviceWorker.controller),reloading=false,hard=false;
   function typing(){return !!(inp.value.trim()||busy||listening||att||document.querySelector('#panM.show input:focus,#panM.show textarea:focus,#today input:focus'))}
