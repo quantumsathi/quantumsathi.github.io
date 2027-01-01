@@ -1,4 +1,4 @@
-const C='qs-v55';const SHELL=['/','/index.html','/manifest.webmanifest','/icon-192.png','/icon-512.png','/logo-240.jpg','/logo-512.jpg'];
+const C='qs-v56';const SHELL=['/','/index.html','/manifest.webmanifest','/icon-192.png','/icon-512.png','/logo-240.jpg','/logo-512.jpg'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(SHELL)).catch(()=>{}));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener('message',e=>{const d=e.data||{};if(d.type==='SKIP_WAITING')self.skipWaiting()});
