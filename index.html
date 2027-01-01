@@ -538,7 +538,7 @@ function uiApply(){var l=uiTarget();if(l!==UI.lang){UI.lang=l;UI.q={};uiLoad(l)}
 
 
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
-function fmt1(s){var h=esc(s);h=h.replace(/[*][*]([^*]+)[*][*]/g,'<b>$1</b>');return h.replace(/^[ ]*[#]+[ ]*/gm,'').replace(/^[ ]*[*][ ]+/gm,'• ').replace(/[*_`]/g,'')}
+function fmt1(s){var h=esc(s);h=h.replace(/[*][*]([^*]+)[*][*]/g,'<b>$1</b>');h=h.replace(/^[ ]*[#]+[ ]*/gm,'').replace(/^[ ]*[*][ ]+/gm,'• ').replace(/[*`]/g,'');return h.replace(/([A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.[A-Za-z.]{2,})/g,function(m,e){e=e.replace(/[.]+$/,'');return '<a class="lnk" href="mailto:'+e+'?subject='+encodeURIComponent('Quantum Sathi सहायता')+'">📧 '+e+'</a>'})}
 function fmt(s){s=credFix(String(s));var re=/https?:\/\/[^\s<>"')\]]+/g,out='',last=0,m;while((m=re.exec(s))){var u=m[0].replace(/[.,;:!?]+$/,'');out+=fmt1(s.slice(last,m.index));var lb=/google\.[a-z.]+\/maps|maps\.app\.goo|goo\.gl\/maps/.test(u)?'📍 Google Map पर देखें':/calendar\.google\.com/.test(u)?'⏰ याद दिलाने के लिए जोड़ें':/play\.google\.com/.test(u)?'▶️ Play Store पर खोलें':/ranbir80\.github\.io/.test(u)?'🤖 Quantum Sathi AI खोलें':'🔗 '+u.replace(/^https?:\/\/(www\.)?/,'').split('/')[0];out+='<a class="lnk" href="'+esc(u)+'" target="_blank" rel="noopener">'+lb+'</a>';last=m.index+u.length;re.lastIndex=last}return out+fmt1(s.slice(last))}
 function plain(s){return String(s).replace(/https?:\/\/\S+/g,' ').replace(/[*#_`>|]/g,' ').replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu,'')}
 function scroll(){chat.scrollTop=chat.scrollHeight}
@@ -1370,7 +1370,7 @@ $('cardBtn').onclick=function(){openCard(-1)};
 function cardChip(t){var w=el('div','m a'),b=el('button','chip','🎉 कार्ड बनाएँ (मुफ़्त)');b.style.borderColor='var(--gold)';b.onclick=function(){openCard(cardGuess(t))};w.appendChild(b);log.appendChild(w);scroll()}
 
 /* auto update */
-var APP_VERSION='47';
+var APP_VERSION='48';
 (function(){
   var ok=('serviceWorker' in navigator)&&/github\.io|netlify\.app|localhost|127\.0\.0\.1/.test(location.hostname),reg=null,hadCtl=!!(navigator.serviceWorker&&navigator.serviceWorker.controller),reloading=false,hard=false;
   function typing(){return !!(inp.value.trim()||busy||listening||att||document.querySelector('#panM.show input:focus,#panM.show textarea:focus,#today input:focus'))}
