@@ -236,7 +236,7 @@ html.light ::placeholder{color:#8a90a6}html.light .opt.on{color:#fff}
     <div id="about" style="display:none">
       <p>Quantum Sathi AI आपकी अपनी समझदार AI साथी है, जिसे रणबीर सिंह चौहान जी ने बनाया है। यह हिंदी, गढ़वाली, कुमाऊँनी, जौनसारी समेत 88 भाषाओं में प्यार से बात करती है और पढ़ाई, काम, खेती, नौकरी, फ़ॉर्म, अनुवाद जैसे हर सही काम में मदद करती है। फ़ोटो भेजकर भी पूछ सकते हैं।</p>
       <p>🔒 आपकी बातचीत सिर्फ़ आपके अपने फ़ोन में रहती है। कभी भी अपना पासवर्ड, OTP, PIN, बैंक या आधार नंबर न लिखें।</p>
-      <p><b>💳 भुगतान और सहायता:</b> रोज़ 100 सवाल मुफ़्त हैं। उसके बाद ₹50 में 100 और सवाल ले सकते हैं (☰ → 💳 और सवाल खरीदें)। पैसे वापस नहीं होते। भुगतान में कोई दिक्कत हो तो उसी जगह "🆘 भुगतान में दिक्कत?" फ़ॉर्म भरें या ranbirsingh85762@gmail.com पर लिखें।</p>
+      <p><b>💳 भुगतान और सहायता:</b> रोज़ 100 सवाल मुफ़्त हैं। उसके बाद ₹50 में 100 और सवाल ले सकते हैं (☰ → 💳 और सवाल खरीदें)। पैसे वापस नहीं होते। भुगतान में कोई दिक्कत हो तो उसी जगह "🆘 भुगतान में दिक्कत?" फ़ॉर्म भरें या quantumsathi@gmail.com पर लिखें।</p>
       <p>Made with ❤️ by Ranbir Singh Chauhan</p>
       <p style="font-size:12px;color:var(--muted)">संस्करण v<span id="appVer"></span></p>
     </div>
@@ -256,7 +256,7 @@ html.light ::placeholder{color:#8a90a6}html.light .opt.on{color:#fff}
     <p><b>5. सही इस्तेमाल:</b> गलत, नुकसान वाले या गैरकानूनी काम में यह मदद नहीं करती। जवाब AI का है, गलती हो सकती है; डॉक्टर, कानून या पैसे के बड़े फ़ैसले से पहले जानकार से पूछें।</p>
     <p><b>6. सीमा:</b> सबको मौका मिले, इसलिए एक फ़ोन से दिन में 100 सवाल मुफ़्त।</p>
     <p><b>भुगतान और सहायता:</b> ₹50 = 100 सवाल (मुफ़्त सवाल पूरे होने के बाद इस्तेमाल होते हैं)। भुगतान UPI से होता है और पैसे वापस नहीं होते। हम सिर्फ़ UPI Ref नंबर और रकम रखते हैं, आपका बैंक खाता नहीं। दिक्कत हो तो ☰ → 💳 और सवाल खरीदें → "🆘 भुगतान में दिक्कत?" फ़ॉर्म भरें।</p>
-    <p><b>7. संपर्क:</b> Quantum Sathi AI — रणबीर सिंह चौहान, देहरादून, उत्तराखंड। ईमेल: ranbirsingh85762@gmail.com</p>
+    <p><b>7. संपर्क:</b> Quantum Sathi AI — रणबीर सिंह चौहान, देहरादून, उत्तराखंड। ईमेल: quantumsathi@gmail.com</p>
     <div class="row"><button class="danger" style="background:var(--gold);border-color:var(--gold);color:#1a1300" id="privOk">ठीक है</button></div>
   </div>
 </div>
@@ -430,7 +430,7 @@ function credQ(t){var who=/(किसने बनाया|किसने ब�
   var n=0;for(var i=0;i<hist.length;i++)if(hist[i].role==='model'&&/(रणबीर|Ranbir)/.test(hist[i].text||''))n++;
   var more=n>0&&/(वह|वो|उनका|उनकी|उनके|उन्हें|उनको|उनसे|\bwo\b|\bwoh\b|\bvo\b|unka|unki|unke|unhe|unse|\bhis\b|\bhe\b|\bhim\b|रणबीर|ranbir|ranveer|बनाने वाले)/i.test(t)&&/(कहाँ|कहां|kahan|kaha|पता|address|adress|गाँव|गांव|gaon|गाव|घर|ghar|कौन|kaun|पूरा|pura|poora|नाम|naam|name|फ़ोन|फोन|phone|नंबर|number|रहते|rehte|rahte|मिल|mil|संपर्क|contact|where|who is|live|रहता|कहा)/i.test(t);
   if(!who&&!more)return '';if(n===0)return 'मुझे रणबीर जी ने बनाया है।';if(n===1)return 'मुझे रणबीर सिंह चौहान जी, देहरादून, उत्तराखंड ने बनाया है।';
-  return 'माफ़ कीजिए, सुरक्षा कारणों और ऐप के नियम व शर्तों की वजह से मैं इससे ज़्यादा जानकारी नहीं दे सकती। 🙏'}
+  return 'माफ़ कीजिए, सुरक्षा कारणों से मैं आपको आगे जानकारी नहीं दे सकती। 🙏'}
 function credFix(s){return String(s).replace(/(रणबीर सिंह चौहान जी)\s*[(（][^)）]*[)）]/g,'$1, देहरादून').replace(/(Ranbir Singh Chauhan(?: ji)?)\s*\([^)]*\)/gi,'$1, Dehradun').replace(/(रणबीर सिंह चौहान जी),?\s*(उत्तराखंड, भारत|उत्तराखंड)/g,'$1, देहरादून').replace(/\s*(गाँव|गांव|ग्राम)\s*किस्तूड़,?/g,'').replace(/किस्तूड़,?\s*/g,'').replace(/\b(village\s+)?Kistu+r?d?\b,?\s*/gi,'')}
 function qsAsk(t){return /(quantum|क्वांटम|क्वान्टम|कवांटम|qs ai)/i.test(t)&&/(लिंक|link|खोल|open|भेज|bhej|शेयर|share|ऐप|app)/i.test(t)}
 function appFix(s,data){s=credFix(s);var got=false;var hs0=(data&&data.history)||[],u0='';for(var i0=hs0.length-1;i0>=0;i0--)if(hs0[i0].role!=='model'){u0=String(hs0[i0].text||'').split('\n\n(')[0];break}if(qsAsk(u0)){s=String(s).replace(/\[\[\s*APP\s*:[^\]]*\]\]/gi,'').replace(/https?:\/\/play\.google\.com\S*/g,'');if(s.indexOf('ranbir80.github.io')<0)s=s.trim()+'\nhttps://ranbir80.github.io/';return s}s=String(s).replace(/\[\[\s*APP\s*:\s*([^\]]+?)\s*\]\]/gi,function(m,n){got=true;return '\nhttps://play.google.com/store/search?q='+encodeURIComponent(n.trim())+'&c=apps'});
@@ -834,7 +834,7 @@ function openBuy(){var d=el('div');
    '<input id="sCon" maxlength="80" placeholder="जवाब के लिए आपका मोबाइल नंबर या ईमेल" style="'+INP+'">'+
    '<textarea id="sTxt" maxlength="600" rows="3" placeholder="छोटे में अपनी दिक्कत लिखें" style="'+INP+'"></textarea>'+
    '<button class="opt on" id="sGo" style="width:100%">📨 भेजें</button><p id="sOut" style="font-size:14px"></p></div>'+
-   '<p style="font-size:12px">संपर्क: <a href="mailto:ranbirsingh85762@gmail.com?subject=Quantum%20Sathi%20payment" style="color:var(--gold2)">ranbirsingh85762@gmail.com</a></p>';
+   '<p style="font-size:12px">संपर्क: <a href="mailto:quantumsathi@gmail.com?subject=Quantum%20Sathi%20payment" style="color:var(--gold2)">quantumsathi@gmail.com</a></p>';
   panOpen('💳 ₹50 में 100 सवाल',d);
   var q=function(id){return d.querySelector('#'+id)};
   function showLeft(){var pr=get('qs_paidref'),pl=get('qs_paidleft');q('bLeft').textContent=pr&&pl!==null?'अभी बाकी खरीदे सवाल: '+pl:''}showLeft();
@@ -1349,7 +1349,7 @@ $('cardBtn').onclick=function(){openCard(-1)};
 function cardChip(t){var w=el('div','m a'),b=el('button','chip','🎉 कार्ड बनाएँ (मुफ़्त)');b.style.borderColor='var(--gold)';b.onclick=function(){openCard(cardGuess(t))};w.appendChild(b);log.appendChild(w);scroll()}
 
 /* auto update */
-var APP_VERSION='44';
+var APP_VERSION='45';
 (function(){
   var ok=('serviceWorker' in navigator)&&/github\.io|netlify\.app|localhost|127\.0\.0\.1/.test(location.hostname),reg=null,hadCtl=!!(navigator.serviceWorker&&navigator.serviceWorker.controller),reloading=false,hard=false;
   function typing(){return !!(inp.value.trim()||busy||listening||att||document.querySelector('#panM.show input:focus,#panM.show textarea:focus,#today input:focus'))}
