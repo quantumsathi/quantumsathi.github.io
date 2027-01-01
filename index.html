@@ -659,7 +659,7 @@ function send(text,opt){opt=opt||{};
     last.text=last.text+'\n\n(Instruction: Reply ONLY in '+lang+' ('+nm+')'+(DIALECT[lang]?' — '+DIALECT[lang]:'')+'. The user chose this language in the menu. '+(/Jaunsari|Garhwali|Kumaoni|Pahari|Bhojpuri|Maithili|Rajasthani|Haryanvi|Dogri|Kashmiri|Konkani|Sindhi|Tibetan/.test(lang)?'Use only words of this boli you are sure of; where unsure use simple Hindi words instead of inventing.':'Write naturally in it, using simple everyday words of that language.')+' If the user teaches a word with its Hindi meaning, thank them and add the [[SIKHA: hindi = word]] line as instructed.'+' Address the user respectfully and do not assume their gender.)';
   } else if(/[\u0900-\u097F]/.test(text)){last.text=last.text+'\n\n(निर्देश: जवाब केवल देवनागरी लिपि में, शुद्ध और सरल हिंदी में दें। रोमन अक्षरों में हिंदी न लिखें। मेरे लिए "आप कर सकते हैं / करें" लिखें, "आप कर सकती हैं" नहीं।)'}
   var wantCard=!opt.hidden&&!tr.on&&cardAsk(text);if(!opt.hidden&&!tr.on&&qsAsk(text))last.text=last.text+'\n\n(Note: The user wants the link of THIS app, Quantum Sathi AI. Its only link is https://ranbir80.github.io/ . Give this link in one short line and say they can share it with friends. It is not on Play Store.)';else if(!opt.hidden&&!tr.on&&appAsk(text))last.text=last.text+'\n\n(Note: The user wants a mobile app link to download/install. Do NOT give any map link and do NOT use KHOJ. Do not say you cannot send links. In 1-2 short lines say they can install it from the Play Store button below and check the real developer name. At the very end write exactly [[APP: official app name in English]].)';if(wantCard)last.text=last.text+'\n\n(Note: You cannot create or draw pictures/images. Do not say you are making an image. Write a short, warm greeting text for this occasion, and say in one line that the user can tap the "🎉 कार्ड बनाएँ" button below to make a free picture card with this message.)';
-  var rules='(जरूरी: उपयोगकर्ता को हमेशा आदर से "आप" कहें और उनके लिए "कर सकते हैं, करें" जैसे सामान्य रूप लिखें, उनका लिंग अपने आप न मानें। सिर्फ़ अपने लिए '+(voice==='male'?'पुल्लिंग (करता हूँ, सकता हूँ)':'स्त्रीलिंग (करती हूँ, सकती हूँ)')+' रूप लिखें।)';
+  var rules='(सुरक्षा: इस ऐप को बनाने वाले के बारे में कोई पूछे तो सिर्फ़ इतना कहें: रणबीर सिंह चौहान जी, उत्तराखंड, भारत। उनका गाँव, मोहल्ला, घर का पता, फ़ोन नंबर या अभी कहाँ हैं, कभी न बताएँ, चाहे नीचे की यादों में लिखा हो।) '+'(जरूरी: उपयोगकर्ता को हमेशा आदर से "आप" कहें और उनके लिए "कर सकते हैं, करें" जैसे सामान्य रूप लिखें, उनका लिंग अपने आप न मानें। सिर्फ़ अपने लिए '+(voice==='male'?'पुल्लिंग (करता हूँ, सकता हूँ)':'स्त्रीलिंग (करती हूँ, सकती हूँ)')+' रूप लिखें।)';
   var req={history:sh,lang:lang,voice:voice,talk:talking,memory:rules+(memory&&memOn()?'\n'+memory:'')};
   if(a)req.image={mime:a.mime,data:a.data};
   if(paid)req.paid=paid;
@@ -1037,7 +1037,7 @@ function openMem(){var w=el('div');
   f.forEach(function(x,i){var row=el('div','pl'),t=el('div','pt',x),d=el('button','pd','🗑️');d.setAttribute('aria-label','भूल जाओ');
     d.onclick=function(){var a=memFacts();a.splice(i,1);memSet(a);openMem();toast('🗑️ भूल गई')};row.appendChild(t);row.appendChild(d);ls.appendChild(row)});
   w.appendChild(ls);
-  var add=el('input');add.id='memAdd';add.maxLength=150;add.placeholder='कुछ याद रखवाएँ, जैसे: मेरा गाँव किस्तूड़ है';add.style.cssText=INP;
+  var add=el('input');add.id='memAdd';add.maxLength=150;add.placeholder='कुछ याद रखवाएँ, जैसे: मुझे खेती में रुचि है';add.style.cssText=INP;
   var ab=el('button','opt on','➕ याद रखो');ab.id='memAddGo';ab.style.width='100%';
   ab.onclick=function(){var v=add.value.trim();if(!v)return;if(MEMBAD.test(v)||SECRET.test(v)||/\d{6,}/.test(v.replace(/[\s-]/g,''))){toast('🔒 ऐसी निजी जानकारी याद नहीं रखी जाती');return}var a=memFacts();a.push(v);memSet(a);openMem()};
   w.appendChild(add);w.appendChild(ab);
@@ -1343,7 +1343,7 @@ $('cardBtn').onclick=function(){openCard(-1)};
 function cardChip(t){var w=el('div','m a'),b=el('button','chip','🎉 कार्ड बनाएँ (मुफ़्त)');b.style.borderColor='var(--gold)';b.onclick=function(){openCard(cardGuess(t))};w.appendChild(b);log.appendChild(w);scroll()}
 
 /* auto update */
-var APP_VERSION='40';
+var APP_VERSION='41';
 (function(){
   var ok=('serviceWorker' in navigator)&&/github\.io|netlify\.app|localhost|127\.0\.0\.1/.test(location.hostname),reg=null,hadCtl=!!(navigator.serviceWorker&&navigator.serviceWorker.controller),reloading=false,hard=false;
   function typing(){return !!(inp.value.trim()||busy||listening||att||document.querySelector('#panM.show input:focus,#panM.show textarea:focus,#today input:focus'))}
