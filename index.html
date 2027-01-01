@@ -224,6 +224,7 @@ html.light ::placeholder{color:#8a90a6}html.light .opt.on{color:#fff}
     <button class="item" id="trBtn">🌐 अनुवाद मोड</button>
     <button class="item" id="sosBtn">🆘 ज़रूरी नंबर</button>
     <button class="item" id="sugBtn">💬 सुझाव दें</button>
+    <button class="item" id="supBtn" style="color:var(--gold2)">📞 सहायता (Support)</button>
     <div class="sub">🔠 अक्षर का आकार</div>
     <div class="row"><button class="opt" id="fsDn">A−</button><button class="opt" id="fsShow" disabled>सामान्य</button><button class="opt" id="fsUp">A+</button></div>
     <div class="sub">🗣️ आवाज़ की गति</div>
@@ -433,7 +434,7 @@ function credQ(t){var who=/(किसने बनाया|किसने ब�
   var secret=/(फ़ोन|फोन|phone|मोबाइल|mobile|नंबर|number|गाँव|गांव|gaon|गाव|village|घर|ghar|मोहल्ला|गली|मकान|house|pin|पिन|ईमेल|email|whatsapp|व्हाट्सएप|कहाँ मिल|मिलना|मिल सकते|abhi kahan|अभी कहाँ|location)/i;
   var addr=/(कहाँ|कहां|kahan|kaha|पता|address|adress|रहते|rehte|rahte|रहता|जगह|शहर|city|where|from)/i;
   var full=/(पूरा नाम|पूरा नाम|full name|pura naam|poora naam|pura nam|नाम क्या|naam kya|सरनेम|surname)/i;
-  var ref='माफ़ कीजिए, सुरक्षा कारणों से मैं आपको आगे जानकारी नहीं दे सकती। 🙏';
+  var ref='माफ़ कीजिए, सुरक्षा कारणों से मैं आपको आगे जानकारी नहीं दे सकती। 🙏 अगर आप चाहें तो हमारी सहायता टीम से संपर्क कर सकते हैं: quantumsathi@gmail.com (☰ मेनू में 📞 सहायता)';
   if(secret.test(t))return ref;
   if(addr.test(t))return addrGiven?ref:'मुझे रणबीर सिंह चौहान जी, देहरादून, उत्तराखंड ने बनाया है।';
   if(full.test(t))return 'उनका पूरा नाम रणबीर सिंह चौहान जी है।';
@@ -481,10 +482,22 @@ function ansPic(t){var txt=String(t).replace(/[*#]+/g,'').replace(/\n{3,}/g,'\n\
   var im=new Image();im.onload=function(){g.save();g.beginPath();g.arc(P+45,105,45,0,7);g.clip();g.drawImage(im,P,60,90,90);g.restore();fin()};im.onerror=fin;im.src=BIGLOGO}
 /* features list */
 $('featBtn').onclick=function(){var w=el('div');w.style.lineHeight='1.6';
-  var F=[['💬','किसी भी भाषा में बात','88 भाषाएँ, गढ़वाली, कुमाऊँनी, जौनसारी भी। ऊपर भाषा चुनें, मेनू भी उसी भाषा में आ जाता है।'],['🎤','बोलकर पूछें, सुनकर जवाब','🎤 दबाकर बोलिए। लड़की या लड़के की आवाज़, धीमी या तेज़ गति।'],['🎙️','बिना हाथ बातचीत','लगातार बोलकर बात करें, खेत या रास्ते में काम आए।'],['📷','फ़ोटो और PDF से पूछें','फ़ोटो भेजकर सवाल पूछें, फ़ोटो का लिखा पढ़वाएँ और अनुवाद करवाएँ।'],['↩️','पुराने संदेश का जवाब','किसी संदेश को दबाकर रखें: जवाब दें, कॉपी करें या फ़ोटो बनाकर भेजें।'],['🌐','अनुवाद मोड','जो लिखें उसका दूसरी भाषा में अनुवाद।'],['🏛️','सरकारी योजना मदद','आपके काम की योजनाएँ और ज़रूरी कागज़।'],['📚','पढ़ाई और क्विज़','बच्चों के लिए कक्षा के हिसाब से सवाल-जवाब का खेल।'],['📝','अर्ज़ी/पत्र','छुट्टी, शिकायत, बैंक जैसे पत्र बनाकर PDF में शेयर करें।'],['🎉','शुभकामना कार्ड','त्योहार, जन्मदिन के सुंदर कार्ड मुफ़्त बनाएँ।'],['📅','आज का दिन और मौसम','तारीख़, त्योहार और आपके इलाक़े का मौसम।'],['📍','मेरे पास','पास के अस्पताल, ATM, पेट्रोल पंप, मंदिर नक्शे पर।'],['⏰','याद दिलाएँ','दवाई या काम का समय, फ़ोन याद दिलाएगा।'],['🧮','कैलकुलेटर और ⭐ शॉर्टकट','बार-बार के सवाल एक दबाव में।'],['🆘','ज़रूरी नंबर','पुलिस, एम्बुलेंस, महिला हेल्पलाइन, बिना नेट भी।'],['🧠','आपको याद रखती है','आपका नाम, गाँव, पसंद याद रखती है। सब आपके फ़ोन में, कभी भी मिटाएँ।'],['💾','बैकअप और वापसी','नया फ़ोन लें तो सारी बातचीत वापस।'],['🎨','अपनी पसंद का रंग','डार्क, लाइट और चैट स्क्रीन का कोई भी रंग।'],['📄','PDF और शेयर','पूरी बातचीत PDF बनाकर WhatsApp पर भेजें।'],['🔒','सुरक्षित','OTP, PIN, आधार जैसी बातें अपने आप रुक जाती हैं। चैट सर्वर पर नहीं जाती।'],['🎁','रोज़ 100 सवाल मुफ़्त','और चाहिए तो ₹50 में 100 सवाल।']];
+  var F=[['💬','किसी भी भाषा में बात','88 भाषाएँ, गढ़वाली, कुमाऊँनी, जौनसारी भी। ऊपर भाषा चुनें, मेनू भी उसी भाषा में आ जाता है।'],['🎤','बोलकर पूछें, सुनकर जवाब','🎤 दबाकर बोलिए। लड़की या लड़के की आवाज़, धीमी या तेज़ गति।'],['🎙️','बिना हाथ बातचीत','लगातार बोलकर बात करें, खेत या रास्ते में काम आए।'],['📷','फ़ोटो और PDF से पूछें','फ़ोटो भेजकर सवाल पूछें, फ़ोटो का लिखा पढ़वाएँ और अनुवाद करवाएँ।'],['↩️','पुराने संदेश का जवाब','किसी संदेश को दबाकर रखें: जवाब दें, कॉपी करें या फ़ोटो बनाकर भेजें।'],['🌐','अनुवाद मोड','जो लिखें उसका दूसरी भाषा में अनुवाद।'],['🏛️','सरकारी योजना मदद','आपके काम की योजनाएँ और ज़रूरी कागज़।'],['📚','पढ़ाई और क्विज़','बच्चों के लिए कक्षा के हिसाब से सवाल-जवाब का खेल।'],['📝','अर्ज़ी/पत्र','छुट्टी, शिकायत, बैंक जैसे पत्र बनाकर PDF में शेयर करें।'],['🎉','शुभकामना कार्ड','त्योहार, जन्मदिन के सुंदर कार्ड मुफ़्त बनाएँ।'],['📅','आज का दिन और मौसम','तारीख़, त्योहार और आपके इलाक़े का मौसम।'],['📍','मेरे पास','पास के अस्पताल, ATM, पेट्रोल पंप, मंदिर नक्शे पर।'],['⏰','याद दिलाएँ','दवाई या काम का समय, फ़ोन याद दिलाएगा।'],['🧮','कैलकुलेटर और ⭐ शॉर्टकट','बार-बार के सवाल एक दबाव में।'],['📞','सहायता (Support)','कोई भी दिक्कत या शिकायत हो तो quantumsathi@gmail.com पर या मेनू से संदेश भेजें।'],['🆘','ज़रूरी नंबर','पुलिस, एम्बुलेंस, महिला हेल्पलाइन, बिना नेट भी।'],['🧠','आपको याद रखती है','आपका नाम, गाँव, पसंद याद रखती है। सब आपके फ़ोन में, कभी भी मिटाएँ।'],['💾','बैकअप और वापसी','नया फ़ोन लें तो सारी बातचीत वापस।'],['🎨','अपनी पसंद का रंग','डार्क, लाइट और चैट स्क्रीन का कोई भी रंग।'],['📄','PDF और शेयर','पूरी बातचीत PDF बनाकर WhatsApp पर भेजें।'],['🔒','सुरक्षित','OTP, PIN, आधार जैसी बातें अपने आप रुक जाती हैं। चैट सर्वर पर नहीं जाती।'],['🎁','रोज़ 100 सवाल मुफ़्त','और चाहिए तो ₹50 में 100 सवाल।']];
   F.forEach(function(x){var d=el('div');d.style.cssText='padding:9px 0;border-bottom:1px solid var(--line)';var b=el('b',null,x[0]+' '+x[1]);b.style.color='var(--gold2)';d.appendChild(b);d.appendChild(el('div',null,x[2]));w.appendChild(d)});
   var sh=el('button','item','📤 दोस्तों को ऐप भेजें');sh.style.color='var(--gold2)';sh.onclick=function(){var u='https://ranbir80.github.io/';if(navigator.share)navigator.share({text:u}).catch(function(){});else{navigator.clipboard&&navigator.clipboard.writeText(u);toast('📋 लिंक कॉपी हो गया')}};w.appendChild(sh);
   panOpen('✨ Quantum Sathi की खासियत',w)};
+
+$('supBtn').onclick=function(){var w=el('div');w.style.lineHeight='1.6';
+  w.appendChild(el('p',null,'कोई ज़रूरी बात, शिकायत, सुझाव या भुगतान में दिक्कत हो तो हमारी सहायता टीम से संपर्क करें। हम जल्दी जवाब देंगे 🙏'));
+  var em=el('p');em.innerHTML='📧 ईमेल: <b>quantumsathi@gmail.com</b>';w.appendChild(em);
+  var mb=el('a','item','✉️ ईमेल ऐप से लिखें');mb.href='mailto:quantumsathi@gmail.com?subject='+encodeURIComponent('Quantum Sathi सहायता');mb.style.display='block';mb.style.textDecoration='none';w.appendChild(mb);
+  var cp=el('button','item','📋 ईमेल पता कॉपी करें');cp.onclick=function(){navigator.clipboard&&navigator.clipboard.writeText('quantumsathi@gmail.com').then(function(){toast('📋 कॉपी हो गया')})};w.appendChild(cp);
+  w.appendChild(el('div','sub','या यहीं से संदेश भेजें:'));
+  var c=el('input');c.placeholder='आपका मोबाइल नंबर या ईमेल';c.maxLength=80;var m=el('textarea');m.placeholder='अपनी बात लिखें...';m.maxLength=600;m.rows=4;
+  [c,m].forEach(function(x){x.style.cssText='width:100%;box-sizing:border-box;margin:6px 0;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);color:var(--ink);font-size:15px';w.appendChild(x)});
+  var sb=el('button','item','📨 संदेश भेजें');sb.style.color='var(--gold2)';sb.onclick=function(){var cv=c.value.trim(),mv=m.value.trim();if(!cv||!mv){alert('मोबाइल नंबर/ईमेल और संदेश दोनों लिखें।');return}if(SECRET.test(mv)){alert('OTP, PIN, पासवर्ड या कार्ड नंबर न लिखें।');return}sb.disabled=true;sb.textContent='भेज रहे हैं...';
+    call('support',{contact:cv,msg:'[सहायता] '+mv},function(r){sb.disabled=false;sb.textContent='📨 संदेश भेजें';if(r&&r.ok){m.value='';alert('✅ आपकी बात पहुँच गई। जल्दी जवाब मिलेगा 🙏')}else alert((r&&r.text)||'अभी नहीं भेज पाए, थोड़ी देर बाद फिर भेजें।')},function(){sb.disabled=false;sb.textContent='📨 संदेश भेजें';alert('इंटरनेट जाँचकर फिर भेजें।')})};
+  w.appendChild(sb);panOpen('📞 सहायता (Support)',w)};
 /* v34: menu/UI in chosen language */
 var UI={lang:'Hindi',cache:{},q:{},busy:false,t:0,D:/[\u0900-\u097F]/};
 function uiTarget(){return code()==='hi-IN'?'Hindi':lang}
@@ -1357,7 +1370,7 @@ $('cardBtn').onclick=function(){openCard(-1)};
 function cardChip(t){var w=el('div','m a'),b=el('button','chip','🎉 कार्ड बनाएँ (मुफ़्त)');b.style.borderColor='var(--gold)';b.onclick=function(){openCard(cardGuess(t))};w.appendChild(b);log.appendChild(w);scroll()}
 
 /* auto update */
-var APP_VERSION='46';
+var APP_VERSION='47';
 (function(){
   var ok=('serviceWorker' in navigator)&&/github\.io|netlify\.app|localhost|127\.0\.0\.1/.test(location.hostname),reg=null,hadCtl=!!(navigator.serviceWorker&&navigator.serviceWorker.controller),reloading=false,hard=false;
   function typing(){return !!(inp.value.trim()||busy||listening||att||document.querySelector('#panM.show input:focus,#panM.show textarea:focus,#today input:focus'))}
