@@ -137,7 +137,11 @@ textarea{font-size:max(16px,var(--fs,16px))!important}
 #qsToast.show{opacity:1}
 #upd{position:fixed;left:8px;right:8px;top:8px;z-index:80;display:none;align-items:center;gap:8px;justify-content:space-between;background:var(--gold);color:#1a1300;border-radius:14px;padding:9px 12px;font-size:14px;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.5);max-width:560px;margin:0 auto}
 #upd button{background:#1a1300;color:var(--gold2);border:none;border-radius:10px;padding:8px 10px;font-size:14px;white-space:nowrap}
-</style>
+
+html.light{--bg:#f6f3ea;--bg2:#ffffff;--panel:#ffffff;--line:#ddd3bd;--gold:#a9761a;--gold2:#8a5a00;--ink:#1f2433;--muted:#5d6580;--me:#dde9ff;--meb:#b9cff5}
+html.light .m.u .b{color:#1f2433}html.light #rep{background:rgba(0,0,0,.05)}html.light .hello .teach{color:#7a5200}html.light .m.a .b{color:var(--ink)}
+html.light ::placeholder{color:#8a90a6}
+</style><script>try{if(localStorage.getItem('qs_theme')==='light')document.documentElement.classList.add('light')}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;700&display=swap">
 </head>
@@ -185,6 +189,11 @@ textarea{font-size:max(16px,var(--fs,16px))!important}
     <div class="row">
       <button class="opt" data-v="female">👩 लड़की की आवाज़</button>
       <button class="opt" data-v="male">👨 लड़के की आवाज़</button>
+    </div>
+    <div style="color:var(--muted);font-size:13px;margin-top:10px">रंग (स्किन) चुनें</div>
+    <div class="row">
+      <button class="opt" id="thDark">🌙 डार्क</button>
+      <button class="opt" id="thLight">☀️ लाइट</button>
     </div>
         <button class="item" id="installBtn" style="display:none;color:var(--gold2)">📲 फ़ोन में ऐप इंस्टॉल करें</button>
     <button class="item" id="newBtn">➕ नई बातचीत शुरू करें</button>
@@ -386,6 +395,13 @@ var sel=$('lang');
 LANGS.forEach(function(l){var o=document.createElement('option');o.value=l[0];o.textContent=l[1];if(l[0]===lang)o.selected=true;sel.appendChild(o)});
 sel.onchange=function(){lang=sel.value;put(K.lang,lang);if(!hist.length)render();uiApply()};
 function code(){for(var i=0;i<LANGS.length;i++)if(LANGS[i][0]===lang)return LANGS[i][2];return 'hi-IN'}
+
+/* v35 theme */
+function setTheme(t){var L=t==='light';document.documentElement.classList.toggle('light',L);put('qs_theme',L?'light':'dark');
+  var a=$('thDark'),b=$('thLight');if(a){a.classList.toggle('on',!L);b.classList.toggle('on',L)}
+  var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',L?'#f6f3ea':'#060b19')}
+$('thDark').onclick=function(){setTheme('dark')};$('thLight').onclick=function(){setTheme('light')};
+setTheme(get('qs_theme')||'dark');
 /* v34: menu/UI in chosen language */
 var UI={lang:'Hindi',cache:{},q:{},busy:false,t:0,D:/[\u0900-\u097F]/};
 function uiTarget(){return code()==='hi-IN'?'Hindi':lang}
@@ -1258,7 +1274,7 @@ $('cardBtn').onclick=function(){openCard(-1)};
 function cardChip(t){var w=el('div','m a'),b=el('button','chip','🎉 कार्ड बनाएँ (मुफ़्त)');b.style.borderColor='var(--gold)';b.onclick=function(){openCard(cardGuess(t))};w.appendChild(b);log.appendChild(w);scroll()}
 
 /* auto update */
-var APP_VERSION='34';
+var APP_VERSION='35';
 (function(){
   var ok=('serviceWorker' in navigator)&&/github\.io|netlify\.app|localhost|127\.0\.0\.1/.test(location.hostname),reg=null,hadCtl=!!(navigator.serviceWorker&&navigator.serviceWorker.controller),reloading=false,hard=false;
   function typing(){return !!(inp.value.trim()||busy||listening||att||document.querySelector('#panM.show input:focus,#panM.show textarea:focus,#today input:focus'))}
