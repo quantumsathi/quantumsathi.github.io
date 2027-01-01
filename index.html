@@ -970,7 +970,7 @@ function openBuy(){var d=el('div');
    '<input id="bRef" inputmode="numeric" autocomplete="off" maxlength="20" placeholder="जैसे 436512345678" style="'+INP+'">'+
    '<button class="opt on" id="bGo" style="width:100%;margin-top:6px">✅ सवाल चालू करें</button>'+
    '<p id="bMsg" style="font-size:14px;min-height:1em"></p><p id="bLeft" style="font-size:12px;color:var(--muted)"></p>'+
-   '<p style="font-size:12px;color:var(--muted)">₹50 = 100 सवाल। ये रोज़ के 100 मुफ़्त सवाल पूरे होने के बाद इस्तेमाल होंगे। पैसे वापस नहीं होंगे। कोई परेशानी हो तो नीचे बताएँ।</p>'+
+   '<p style="font-size:12px;color:var(--muted)">₹50 = 100 सवाल। ये रोज़ के 100 मुफ़्त सवाल पूरे होने के बाद इस्तेमाल होंगे। कोई परेशानी हो तो नीचे बताएँ।</p>'+
    '<button class="item" id="bSug">💬 सुझाव दें: ₹50 में 100 सवाल कैसा लगा?</button>'+
    '<button class="item" id="bHelp">🆘 भुगतान में परेशानी?</button>'+
    '<div id="bSup" style="display:none"><p style="font-size:13px">पैसे कट गए पर सवाल नहीं जुड़े, या गलत नंबर डाल दिया? यह फ़ॉर्म भरें, हम जाँचकर जवाब देंगे।</p>'+
@@ -1495,7 +1495,7 @@ $('cardBtn').onclick=function(){openCard(-1)};
 function cardChip(t){var w=el('div','m a'),b=el('button','chip','🎉 कार्ड बनाएँ (मुफ़्त)');b.style.borderColor='var(--gold)';b.onclick=function(){openCard(cardGuess(t))};w.appendChild(b);log.appendChild(w);scroll()}
 
 /* auto update */
-var APP_VERSION='66';
+var APP_VERSION='67';
 (function(){
   var ok=('serviceWorker' in navigator)&&/github\.io|netlify\.app|localhost|127\.0\.0\.1/.test(location.hostname),reg=null,hadCtl=!!(navigator.serviceWorker&&navigator.serviceWorker.controller),reloading=false,hard=false;
   function typing(){return !!(inp.value.trim()||busy||listening||att||document.querySelector('#panM.show input:focus,#panM.show textarea:focus,#today input:focus'))}
