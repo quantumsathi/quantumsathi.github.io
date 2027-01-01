@@ -514,7 +514,8 @@ function pinHash(p,cb){try{crypto.subtle.digest('SHA-256',new TextEncoder().enco
 function lockShow(){if(!get('qs_pin'))return;var o=$('lockO');if(!o){o=el('div');o.id='lockO';o.innerHTML='<div style="font-size:42px">🔒</div><div style="font-size:18px;color:var(--gold2);font-weight:700">Quantum Sathi लॉक है</div><div style="color:var(--muted)">अपना 4 अंकों का PIN डालें</div><input id="lockIn" type="password" inputmode="numeric" maxlength="4" autocomplete="off"><button id="lockOk">खोलें</button><div id="lockMsg" style="color:#ff8a8a;min-height:20px"></div><button class="fg" id="lockFg">PIN भूल गए?</button>';document.body.appendChild(o);
   function tryIt(){var v=$('lockIn').value;if(v.length<4)return;pinHash(v,function(hh){if(hh===get('qs_pin')){o.style.display='none';$('lockIn').value='';$('lockMsg').textContent=''}else{$('lockMsg').textContent='गलत PIN, दोबारा डालें';$('lockIn').value=''}})}
   $('lockOk').onclick=tryIt;$('lockIn').oninput=function(){if(this.value.length===4)tryIt()};
-  $('lockFg').onclick=function(){if(confirm('PIN भूल गए हैं तो सुरक्षा के लिए सारी बातचीत और यादें मिट जाएँगी, फिर ऐप खुलेगा। आगे बढ़ें?')){var keep={};['qs_theme','qs_cb'].forEach(function(k){keep[k]=get(k)});try{localStorage.clear()}catch(e){}Object.keys(keep).forEach(function(k){if(keep[k])put(k,keep[k])});location.reload()}}}
+  $('lockFg').onclick=function(){if(get('qs_pina')){var an=prompt('याद दिलाने वाला सवाल:\n'+get('qs_pinq')+'\n\nअपना जवाब लिखें:');if(an){pinHash('ans:'+an.trim().toLowerCase().replace(/\s+/g,' '),function(hh){if(hh===get('qs_pina')){try{localStorage.removeItem('qs_pin')}catch(e){}o.style.display='none';alert('✅ सही जवाब! ऐप खुल गया। PIN हटा दिया है, ☰ मेनू → 🔒 चैट लॉक से नया PIN बना लें।')}else{alert('❌ जवाब गलत है।');wipeAsk()}})}else wipeAsk();return}wipeAsk()};
+  function wipeAsk(){if(confirm('PIN भूल गए हैं तो सुरक्षा के लिए सारी बातचीत और यादें मिट जाएँगी, फिर ऐप खुलेगा। आगे बढ़ें?')){var keep={};['qs_theme','qs_cb'].forEach(function(k){keep[k]=get(k)});try{localStorage.clear()}catch(e){}Object.keys(keep).forEach(function(k){if(keep[k])put(k,keep[k])});location.reload()}}}
   o.style.display='flex';setTimeout(function(){try{$('lockIn').focus()}catch(e){}},100)}
 var hidAt=0;document.addEventListener('visibilitychange',function(){if(document.hidden)hidAt=Date.now();else if(hidAt&&Date.now()-hidAt>60000)lockShow()});
 setTimeout(lockShow,0);
@@ -522,9 +523,13 @@ $('pinBtn').onclick=function(){var w=el('div');w.style.lineHeight='1.6';var on=!
   w.appendChild(el('p',null,on?'✅ चैट लॉक चालू है। ऐप खोलने पर और 1 मिनट बाद लौटने पर PIN माँगा जाएगा।':'4 अंकों का PIN रखें। ऐप खोलने पर PIN माँगा जाएगा, ताकि फ़ोन किसी और के हाथ लगे तो भी आपकी बातचीत कोई न पढ़ सके।'));
   var a=el('input');a.type='password';a.inputMode='numeric';a.maxLength=4;a.placeholder='नया PIN (4 अंक)';var b=el('input');b.type='password';b.inputMode='numeric';b.maxLength=4;b.placeholder='PIN दोबारा डालें';
   [a,b].forEach(function(x){x.style.cssText='width:100%;box-sizing:border-box;margin:6px 0;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);color:var(--ink);font-size:18px;letter-spacing:4px';w.appendChild(x)});
-  var s=el('button','item',on?'🔁 PIN बदलें':'🔒 लॉक चालू करें');s.style.color='var(--gold2)';s.onclick=function(){if(!/^\d{4}$/.test(a.value)){alert('PIN में 4 अंक डालें।');return}if(a.value!==b.value){alert('दोनों PIN एक जैसे नहीं हैं।');return}pinHash(a.value,function(hh){put('qs_pin',hh);panM.classList.remove('show');toast('🔒 चैट लॉक चालू हो गया। PIN याद रखें।')})};w.appendChild(s);
+  var qs=el('select');['आपकी माँ का गाँव कौन सा है?','आपके पहले स्कूल का नाम?','आपका पसंदीदा खाना?','आपके सबसे अच्छे दोस्त का नाम?','आपके कुल देवता का नाम?'].forEach(function(q){var op=el('option',null,q);op.value=q;qs.appendChild(op)});
+  var qa=el('input');qa.placeholder='सवाल का जवाब (PIN भूलने पर काम आएगा)';qa.maxLength=40;
+  [qs,qa].forEach(function(x){x.style.cssText='width:100%;box-sizing:border-box;margin:6px 0;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);color:var(--ink);font-size:15px'});
+  w.appendChild(el('div','sub','🔑 याद दिलाने वाला सवाल (ज़रूरी सलाह):'));w.appendChild(qs);w.appendChild(qa);
+  var s=el('button','item',on?'🔁 PIN बदलें':'🔒 लॉक चालू करें');s.style.color='var(--gold2)';s.onclick=function(){if(!/^\d{4}$/.test(a.value)){alert('PIN में 4 अंक डालें।');return}if(a.value!==b.value){alert('दोनों PIN एक जैसे नहीं हैं।');return}var av=qa.value.trim();if(!av&&!confirm('याद दिलाने वाला जवाब नहीं लिखा। PIN भूलने पर बातचीत मिटानी पड़ेगी। फिर भी आगे बढ़ें?'))return;pinHash(a.value,function(hh){put('qs_pin',hh);if(av){put('qs_pinq',qs.value);pinHash('ans:'+av.toLowerCase().replace(/\s+/g,' '),function(x){put('qs_pina',x)})}else{try{localStorage.removeItem('qs_pina');localStorage.removeItem('qs_pinq')}catch(e){}}panM.classList.remove('show');toast('🔒 चैट लॉक चालू हो गया। PIN याद रखें।')})};w.appendChild(s);
   if(on){var f=el('button','item','🔓 लॉक बंद करें');f.onclick=function(){var v=prompt('लॉक बंद करने के लिए अभी का PIN डालें');if(!v)return;pinHash(v,function(hh){if(hh===get('qs_pin')){try{localStorage.removeItem('qs_pin')}catch(e){}panM.classList.remove('show');toast('🔓 लॉक बंद हो गया')}else alert('गलत PIN')})};w.appendChild(f)}
-  w.appendChild(el('p',null,'⚠️ PIN भूल गए तो सुरक्षा के लिए बातचीत मिटाकर ही ऐप खुलेगा। चाहें तो पहले 💾 बैकअप बना लें।'));
+  w.appendChild(el('p',null,'⚠️ PIN भूल गए तो याद दिलाने वाले सवाल का सही जवाब देकर ऐप खुल जाएगा। जवाब भी भूल गए तो सुरक्षा के लिए बातचीत मिटाकर ही ऐप खुलेगा।'));
   panOpen('🔒 चैट लॉक (PIN)',w)};
 /* v51: secret P2P chat (trial) */
 var P2={peer:null,conn:null,name:get('qs_p2name')||'',box:null,room:'',st:null,chat:function(){}};
@@ -1474,7 +1479,7 @@ $('cardBtn').onclick=function(){openCard(-1)};
 function cardChip(t){var w=el('div','m a'),b=el('button','chip','🎉 कार्ड बनाएँ (मुफ़्त)');b.style.borderColor='var(--gold)';b.onclick=function(){openCard(cardGuess(t))};w.appendChild(b);log.appendChild(w);scroll()}
 
 /* auto update */
-var APP_VERSION='63';
+var APP_VERSION='64';
 (function(){
   var ok=('serviceWorker' in navigator)&&/github\.io|netlify\.app|localhost|127\.0\.0\.1/.test(location.hostname),reg=null,hadCtl=!!(navigator.serviceWorker&&navigator.serviceWorker.controller),reloading=false,hard=false;
   function typing(){return !!(inp.value.trim()||busy||listening||att||document.querySelector('#panM.show input:focus,#panM.show textarea:focus,#today input:focus'))}
