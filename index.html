@@ -246,7 +246,7 @@ html.light ::placeholder{color:#8a90a6}html.light .opt.on{color:#fff}
     <div id="about" style="display:none">
       <p>Quantum Sathi AI आपकी अपनी समझदार AI साथी है, जिसे रणबीर सिंह चौहान जी ने बनाया है। यह हिंदी, गढ़वाली, कुमाऊँनी, जौनसारी समेत 88 भाषाओं में प्यार से बात करती है और पढ़ाई, काम, खेती, नौकरी, फ़ॉर्म, अनुवाद जैसे हर सही काम में मदद करती है। फ़ोटो भेजकर भी पूछ सकते हैं।</p>
       <p>🔒 आपकी बातचीत सिर्फ़ आपके अपने फ़ोन में रहती है। कभी भी अपना पासवर्ड, OTP, PIN, बैंक या आधार नंबर न लिखें।</p>
-      <p><b>💳 भुगतान और सहायता:</b> रोज़ 100 सवाल मुफ़्त हैं। उसके बाद ₹50 में 100 और सवाल ले सकते हैं (☰ → 💳 और सवाल खरीदें)। पैसे वापस नहीं होते। भुगतान में कोई दिक्कत हो तो उसी जगह "🆘 भुगतान में दिक्कत?" फ़ॉर्म भरें या quantumsathi@gmail.com पर लिखें।</p>
+      <p><b>💳 भुगतान और सहायता:</b> रोज़ 100 सवाल मुफ़्त हैं। उसके बाद ₹50 में 100 और सवाल ले सकते हैं (☰ → 💳 और सवाल खरीदें)। पैसे वापस नहीं होते। भुगतान में कोई परेशानी हो तो उसी जगह "🆘 भुगतान में परेशानी?" फ़ॉर्म भरें या quantumsathi@gmail.com पर लिखें।</p>
       <p>Made with ❤️ by Ranbir Singh Chauhan</p>
       <p style="font-size:12px;color:var(--muted)">संस्करण v<span id="appVer"></span></p>
     </div>
@@ -266,7 +266,7 @@ html.light ::placeholder{color:#8a90a6}html.light .opt.on{color:#fff}
     <p><b>4. फ़ोटो:</b> फ़ोटो सिर्फ़ सवाल के जवाब के लिए भेजी जाती है। ऐप किसी व्यक्ति को चेहरे से नहीं पहचानता।</p>
     <p><b>5. सही इस्तेमाल:</b> गलत, नुकसान वाले या गैरकानूनी काम में यह मदद नहीं करती। जवाब AI का है, गलती हो सकती है; डॉक्टर, कानून या पैसे के बड़े फ़ैसले से पहले जानकार से पूछें।</p>
     <p><b>6. सीमा:</b> सबको मौका मिले, इसलिए एक फ़ोन से दिन में 100 सवाल मुफ़्त।</p>
-    <p><b>भुगतान और सहायता:</b> ₹50 = 100 सवाल (मुफ़्त सवाल पूरे होने के बाद इस्तेमाल होते हैं)। भुगतान UPI से होता है और पैसे वापस नहीं होते। हम सिर्फ़ UPI Ref नंबर और रकम रखते हैं, आपका बैंक खाता नहीं। दिक्कत हो तो ☰ → 💳 और सवाल खरीदें → "🆘 भुगतान में दिक्कत?" फ़ॉर्म भरें।</p>
+    <p><b>भुगतान और सहायता:</b> ₹50 = 100 सवाल (मुफ़्त सवाल पूरे होने के बाद इस्तेमाल होते हैं)। भुगतान UPI से होता है और पैसे वापस नहीं होते। हम सिर्फ़ UPI Ref नंबर और रकम रखते हैं, आपका बैंक खाता नहीं। परेशानी हो तो ☰ → 💳 और सवाल खरीदें → "🆘 भुगतान में परेशानी?" फ़ॉर्म भरें।</p>
     <p><b>7. संपर्क:</b> Quantum Sathi AI — रणबीर सिंह चौहान, देहरादून, उत्तराखंड। ईमेल: quantumsathi@gmail.com</p>
     <div class="row"><button class="danger" style="background:var(--gold);border-color:var(--gold);color:#1a1300" id="privOk">ठीक है</button></div>
   </div>
@@ -492,13 +492,13 @@ function ansPic(t){var txt=String(t).replace(/[*#]+/g,'').replace(/\n{3,}/g,'\n\
   var im=new Image();im.onload=function(){g.save();g.beginPath();g.arc(P+45,105,45,0,7);g.clip();g.drawImage(im,P,60,90,90);g.restore();fin()};im.onerror=fin;im.src=BIGLOGO}
 /* features list */
 $('featBtn').onclick=function(){var w=el('div');w.style.lineHeight='1.6';
-  var F=[['💬','किसी भी भाषा में बात','88 भाषाएँ, गढ़वाली, कुमाऊँनी, जौनसारी भी। ऊपर भाषा चुनें, मेनू भी उसी भाषा में आ जाता है।'],['🎤','बोलकर पूछें, सुनकर जवाब','🎤 दबाकर बोलिए। लड़की या लड़के की आवाज़, धीमी या तेज़ गति।'],['🎙️','बिना हाथ बातचीत','लगातार बोलकर बात करें, खेत या रास्ते में काम आए।'],['📷','फ़ोटो और PDF से पूछें','फ़ोटो भेजकर सवाल पूछें, फ़ोटो का लिखा पढ़वाएँ और अनुवाद करवाएँ।'],['↩️','पुराने संदेश का जवाब','किसी संदेश को दबाकर रखें: जवाब दें, कॉपी करें या फ़ोटो बनाकर भेजें।'],['🌐','अनुवाद मोड','जो लिखें उसका दूसरी भाषा में अनुवाद।'],['🏛️','सरकारी योजना मदद','आपके काम की योजनाएँ और ज़रूरी कागज़।'],['📚','पढ़ाई और क्विज़','बच्चों के लिए कक्षा के हिसाब से सवाल-जवाब का खेल।'],['📝','अर्ज़ी/पत्र','छुट्टी, शिकायत, बैंक जैसे पत्र बनाकर PDF में शेयर करें।'],['🎉','शुभकामना कार्ड','त्योहार, जन्मदिन के सुंदर कार्ड मुफ़्त बनाएँ।'],['📅','आज का दिन और मौसम','तारीख़, त्योहार और आपके इलाक़े का मौसम।'],['📍','मेरे पास','पास के अस्पताल, ATM, पेट्रोल पंप, मंदिर नक्शे पर।'],['⏰','याद दिलाएँ','दवाई या काम का समय, फ़ोन याद दिलाएगा।'],['🧮','कैलकुलेटर और ⭐ शॉर्टकट','बार-बार के सवाल एक दबाव में।'],['📞','सहायता (Support)','कोई भी दिक्कत या शिकायत हो तो quantumsathi@gmail.com पर या मेनू से संदेश भेजें।'],['🆘','ज़रूरी नंबर','पुलिस, एम्बुलेंस, महिला हेल्पलाइन, बिना नेट भी।'],['🧠','आपको याद रखती है','आपका नाम, गाँव, पसंद याद रखती है। सब आपके फ़ोन में, कभी भी मिटाएँ।'],['📤','दोस्तों को ऐप भेजें','एक बटन से ऐप का लिंक WhatsApp पर भेजें।'],['📖','ऐप कैसे चलाएँ','नए लोगों के लिए आसान गाइड।'],['🔐','मुफ़्त गुप्त बातचीत','दूसरे ऐप में फ़ोन किसी के हाथ लगे तो चैट पढ़ी जा सकती है, यहाँ बातचीत बंद करते ही फ़ोन से मिट जाती है। लिखकर, 📷 फ़ोटो या 🎙️ आवाज़ से बात करें।'],['🔒','चैट लॉक (PIN)','AI वाली पुरानी बातचीत फ़ोन में रहती है, उसे 4 अंकों के PIN से छुपाएँ (अपनी मर्ज़ी से चालू करें)।'],['💾','बैकअप और वापसी','नया फ़ोन लें तो सारी बातचीत वापस।'],['🎨','अपनी पसंद का रंग','डार्क, लाइट और चैट स्क्रीन का कोई भी रंग।'],['📄','PDF और शेयर','पूरी बातचीत PDF बनाकर WhatsApp पर भेजें।'],['🔒','सुरक्षित','OTP, PIN, आधार जैसी बातें अपने आप रुक जाती हैं। AI वाली चैट सर्वर पर सेव नहीं होती।'],['🎁','रोज़ 100 सवाल मुफ़्त','और चाहिए तो ₹50 में 100 सवाल।']];
+  var F=[['💬','किसी भी भाषा में बात','88 भाषाएँ, गढ़वाली, कुमाऊँनी, जौनसारी भी। ऊपर भाषा चुनें, मेनू भी उसी भाषा में आ जाता है।'],['🎤','बोलकर पूछें, सुनकर जवाब','🎤 दबाकर बोलिए। लड़की या लड़के की आवाज़, धीमी या तेज़ गति।'],['🎙️','बिना हाथ बातचीत','लगातार बोलकर बात करें, खेत या रास्ते में काम आए।'],['📷','फ़ोटो और PDF से पूछें','फ़ोटो भेजकर सवाल पूछें, फ़ोटो का लिखा पढ़वाएँ और अनुवाद करवाएँ।'],['↩️','पुराने संदेश का जवाब','किसी संदेश को दबाकर रखें: जवाब दें, कॉपी करें या फ़ोटो बनाकर भेजें।'],['🌐','अनुवाद मोड','जो लिखें उसका दूसरी भाषा में अनुवाद।'],['🏛️','सरकारी योजना मदद','आपके काम की योजनाएँ और ज़रूरी कागज़।'],['📚','पढ़ाई और क्विज़','बच्चों के लिए कक्षा के हिसाब से सवाल-जवाब का खेल।'],['📝','अर्ज़ी/पत्र','छुट्टी, शिकायत, बैंक जैसे पत्र बनाकर PDF में शेयर करें।'],['🎉','शुभकामना कार्ड','त्योहार, जन्मदिन के सुंदर कार्ड मुफ़्त बनाएँ।'],['📅','आज का दिन और मौसम','तारीख़, त्योहार और आपके इलाक़े का मौसम।'],['📍','मेरे पास','पास के अस्पताल, ATM, पेट्रोल पंप, मंदिर नक्शे पर।'],['⏰','याद दिलाएँ','दवाई या काम का समय, फ़ोन याद दिलाएगा।'],['🧮','कैलकुलेटर और ⭐ शॉर्टकट','बार-बार के सवाल एक दबाव में।'],['📞','सहायता (Support)','कोई भी परेशानी या शिकायत हो तो quantumsathi@gmail.com पर या मेनू से संदेश भेजें।'],['🆘','ज़रूरी नंबर','पुलिस, एम्बुलेंस, महिला हेल्पलाइन, बिना नेट भी।'],['🧠','आपको याद रखती है','आपका नाम, गाँव, पसंद याद रखती है। सब आपके फ़ोन में, कभी भी मिटाएँ।'],['📤','दोस्तों को ऐप भेजें','एक बटन से ऐप का लिंक WhatsApp पर भेजें।'],['📖','ऐप कैसे चलाएँ','नए लोगों के लिए आसान गाइड।'],['🔐','मुफ़्त गुप्त बातचीत','दूसरे ऐप में फ़ोन किसी के हाथ लगे तो चैट पढ़ी जा सकती है, यहाँ बातचीत बंद करते ही फ़ोन से मिट जाती है। लिखकर, 📷 फ़ोटो या 🎙️ आवाज़ से बात करें।'],['🔒','चैट लॉक (PIN)','AI वाली पुरानी बातचीत फ़ोन में रहती है, उसे 4 अंकों के PIN से छुपाएँ (अपनी मर्ज़ी से चालू करें)।'],['💾','बैकअप और वापसी','नया फ़ोन लें तो सारी बातचीत वापस।'],['🎨','अपनी पसंद का रंग','डार्क, लाइट और चैट स्क्रीन का कोई भी रंग।'],['📄','PDF और शेयर','पूरी बातचीत PDF बनाकर WhatsApp पर भेजें।'],['🔒','सुरक्षित','OTP, PIN, आधार जैसी बातें अपने आप रुक जाती हैं। AI वाली चैट सर्वर पर सेव नहीं होती।'],['🎁','रोज़ 100 सवाल मुफ़्त','और चाहिए तो ₹50 में 100 सवाल।']];
   F.forEach(function(x){var d=el('div');d.style.cssText='padding:9px 0;border-bottom:1px solid var(--line)';var b=el('b',null,x[0]+' '+x[1]);b.style.color='var(--gold2)';d.appendChild(b);d.appendChild(el('div',null,x[2]));w.appendChild(d)});
   var sh=el('button','item','📤 दोस्तों को ऐप भेजें');sh.style.color='var(--gold2)';sh.onclick=function(){var u='https://ranbir80.github.io/';if(navigator.share)navigator.share({text:u}).catch(function(){});else{navigator.clipboard&&navigator.clipboard.writeText(u);toast('📋 लिंक कॉपी हो गया')}};w.appendChild(sh);
   panOpen('✨ Quantum Sathi की खासियत',w)};
 
 $('supBtn').onclick=function(){var w=el('div');w.style.lineHeight='1.6';
-  w.appendChild(el('p',null,'कोई ज़रूरी बात, शिकायत, सुझाव या भुगतान में दिक्कत हो तो हमारी सहायता टीम से संपर्क करें। हम जल्दी जवाब देंगे 🙏'));
+  w.appendChild(el('p',null,'कोई ज़रूरी बात, शिकायत, सुझाव या भुगतान में परेशानी हो तो हमारी सहायता टीम से संपर्क करें। हम जल्दी जवाब देंगे 🙏'));
   var em=el('p');em.innerHTML='📧 ईमेल: <b>quantumsathi@gmail.com</b>';w.appendChild(em);
   var mb=el('a','item','✉️ ईमेल ऐप से लिखें');mb.href='mailto:quantumsathi@gmail.com?subject='+encodeURIComponent('Quantum Sathi सहायता');mb.style.display='block';mb.style.textDecoration='none';w.appendChild(mb);
   var cp=el('button','item','📋 ईमेल पता कॉपी करें');cp.onclick=function(){navigator.clipboard&&navigator.clipboard.writeText('quantumsathi@gmail.com').then(function(){toast('📋 कॉपी हो गया')})};w.appendChild(cp);
@@ -533,7 +533,7 @@ function p2End(silent){try{P2.conn&&P2.conn.close()}catch(e){}try{P2.peer&&P2.pe
 function p2Msg(who,t){if(!P2.box)return;var d=el('div');d.style.cssText='margin:6px 0;display:flex;'+(who==='me'?'justify-content:flex-end':'justify-content:flex-start');var b=el('div',null,t);b.style.cssText='max-width:80%;padding:8px 12px;border-radius:14px;white-space:pre-wrap;word-break:break-word;'+(who==='me'?'background:var(--me);border:1px solid var(--meb)':who==='sys'?'background:none;color:var(--muted);font-size:13px;text-align:center;max-width:100%':'background:var(--panel);border:1px solid var(--line)');d.appendChild(b);P2.box.appendChild(d);P2.box.scrollTop=P2.box.scrollHeight}
 function p2Wire(c){P2.conn=c;c.on('open',function(){p2Msg('sys','✅ जुड़ गए। अब आपकी बात सीधे दूसरे फ़ोन पर जाएगी, कहीं सेव नहीं होगी।');try{c.send({n:P2.name||'दोस्त',hello:1})}catch(e){}});
   c.on('data',function(d){if(!d)return;if(d.hello){p2Msg('sys','👤 '+String(d.n||'दोस्त').slice(0,30)+' जुड़ गए');return}if(d.t){p2Msg('them',String(d.t).slice(0,2000));p2Notify(String(d.t).slice(0,80));try{navigator.vibrate&&navigator.vibrate(40)}catch(e){}}if(d.img&&/^data:image\//.test(d.img)){p2Media('them','img',d.img);p2Notify('📷 फ़ोटो आई')}if(d.aud&&/^data:audio\//.test(d.aud)){p2Media('them','aud',d.aud);p2Notify('🎙️ आवाज़ संदेश आया')}});
-  c.on('close',function(){p2Msg('sys','❌ दूसरी तरफ़ से बातचीत बंद हो गई।')});c.on('error',function(){p2Msg('sys','⚠️ जुड़ने में दिक्कत आई।')})}
+  c.on('close',function(){p2Msg('sys','❌ दूसरी तरफ़ से बातचीत बंद हो गई।')});c.on('error',function(){p2Msg('sys','⚠️ जुड़ने में परेशानी आई।')})}
 function p2Log(t){try{call('p2log',{room:P2.room||'',name:P2.name||'',text:t},function(){},function(){})}catch(e){}}
 function p2Join(code){P2.room=code;p2End(true);P2.st.textContent='⏳ जुड़ रहे हैं...';P2.chat();
   p2Load(function(){P2.peer=new Peer();P2.peer.on('open',function(){var c=P2.peer.connect('qsai-'+code,{reliable:true});p2Wire(c);P2.st.textContent='🔐 गुप्त बातचीत';
@@ -949,15 +949,15 @@ function openBuy(){var d=el('div');
    '<input id="bRef" inputmode="numeric" autocomplete="off" maxlength="20" placeholder="जैसे 436512345678" style="'+INP+'">'+
    '<button class="opt on" id="bGo" style="width:100%;margin-top:6px">✅ सवाल चालू करें</button>'+
    '<p id="bMsg" style="font-size:14px;min-height:1em"></p><p id="bLeft" style="font-size:12px;color:var(--muted)"></p>'+
-   '<p style="font-size:12px;color:var(--muted)">₹50 = 100 सवाल। ये रोज़ के 100 मुफ़्त सवाल पूरे होने के बाद इस्तेमाल होंगे। पैसे वापस नहीं होंगे। कोई दिक्कत हो तो नीचे बताएँ।</p>'+
+   '<p style="font-size:12px;color:var(--muted)">₹50 = 100 सवाल। ये रोज़ के 100 मुफ़्त सवाल पूरे होने के बाद इस्तेमाल होंगे। पैसे वापस नहीं होंगे। कोई परेशानी हो तो नीचे बताएँ।</p>'+
    '<button class="item" id="bSug">💬 सुझाव दें: ₹50 में 100 सवाल कैसा लगा?</button>'+
-   '<button class="item" id="bHelp">🆘 भुगतान में दिक्कत?</button>'+
+   '<button class="item" id="bHelp">🆘 भुगतान में परेशानी?</button>'+
    '<div id="bSup" style="display:none"><p style="font-size:13px">पैसे कट गए पर सवाल नहीं जुड़े, या गलत नंबर डाल दिया? यह फ़ॉर्म भरें, हम जाँचकर जवाब देंगे।</p>'+
    '<input id="sRef" inputmode="numeric" maxlength="20" placeholder="UPI Ref / UTR (अगर पता हो)" style="'+INP+'">'+
    '<input id="sAmt" inputmode="decimal" maxlength="10" placeholder="कितने रुपये भेजे" value="50" style="'+INP+'">'+
    '<input id="sWhen" maxlength="40" placeholder="कब भेजे (तारीख और समय)" style="'+INP+'">'+
    '<input id="sCon" maxlength="80" placeholder="जवाब के लिए आपका मोबाइल नंबर या ईमेल" style="'+INP+'">'+
-   '<textarea id="sTxt" maxlength="600" rows="3" placeholder="छोटे में अपनी दिक्कत लिखें" style="'+INP+'"></textarea>'+
+   '<textarea id="sTxt" maxlength="600" rows="3" placeholder="छोटे में अपनी परेशानी लिखें" style="'+INP+'"></textarea>'+
    '<button class="opt on" id="sGo" style="width:100%">📨 भेजें</button><p id="sOut" style="font-size:14px"></p></div>'+
    '<p style="font-size:12px">संपर्क: <a href="mailto:quantumsathi@gmail.com?subject=Quantum%20Sathi%20payment" style="color:var(--gold2)">quantumsathi@gmail.com</a></p>';
   panOpen('💳 ₹50 में 100 सवाल',d);
@@ -971,11 +971,11 @@ function openBuy(){var d=el('div');
     btn.disabled=true;m.textContent='⏳ जाँच हो रही है...';
     call('redeem',{ref:ref,device:devId()},function(r){btn.disabled=false;
       if(r&&r.ok){put('qs_paidref',ref);put('qs_paidleft',String(r.left));m.textContent=(r.restored?'✅ आपके सवाल फिर से जुड़ गए। बाकी: ':'🎉 100 सवाल जुड़ गए। बाकी: ')+r.left;showLeft();paidLeftUI()}
-      else if(r&&r.wait)m.textContent='⏳ अभी नहीं मिला। 2-3 मिनट बाद फिर दबाएँ। फिर भी न हो तो 🆘 भुगतान में दिक्कत? दबाएँ';
+      else if(r&&r.wait)m.textContent='⏳ अभी नहीं मिला। 2-3 मिनट बाद फिर दबाएँ। फिर भी न हो तो 🆘 भुगतान में परेशानी? दबाएँ';
       else m.textContent='❗ '+((r&&r.text)||'कुछ गड़बड़ हुई, फिर दबाएँ')},
      function(){btn.disabled=false;m.textContent='📶 जवाब नहीं आया। इंटरनेट जाँचकर फिर दबाएँ'})};
   q('sGo').onclick=function(){var o=q('sOut'),btn=this,con=q('sCon').value.trim(),tx=q('sTxt').value.trim();
-    if(!con||!tx){o.textContent='❗ मोबाइल नंबर/ईमेल और अपनी दिक्कत ज़रूर लिखें';return}
+    if(!con||!tx){o.textContent='❗ मोबाइल नंबर/ईमेल और अपनी परेशानी ज़रूर लिखें';return}
     btn.disabled=true;o.textContent='⏳ भेज रहे हैं...';
     call('support',{ref:q('sRef').value.replace(/\D/g,''),amt:q('sAmt').value.trim(),when:q('sWhen').value.trim(),contact:con,msg:tx,device:devId()},function(r){btn.disabled=false;
       if(r&&r.ok){o.textContent='✅ '+(r.text||'आपकी बात पहुँच गई');q('sTxt').value=''}else o.textContent='❗ '+((r&&r.text)||'अभी नहीं भेज पाए, थोड़ी देर बाद फिर भेजें')},
@@ -1474,7 +1474,7 @@ $('cardBtn').onclick=function(){openCard(-1)};
 function cardChip(t){var w=el('div','m a'),b=el('button','chip','🎉 कार्ड बनाएँ (मुफ़्त)');b.style.borderColor='var(--gold)';b.onclick=function(){openCard(cardGuess(t))};w.appendChild(b);log.appendChild(w);scroll()}
 
 /* auto update */
-var APP_VERSION='62';
+var APP_VERSION='63';
 (function(){
   var ok=('serviceWorker' in navigator)&&/github\.io|netlify\.app|localhost|127\.0\.0\.1/.test(location.hostname),reg=null,hadCtl=!!(navigator.serviceWorker&&navigator.serviceWorker.controller),reloading=false,hard=false;
   function typing(){return !!(inp.value.trim()||busy||listening||att||document.querySelector('#panM.show input:focus,#panM.show textarea:focus,#today input:focus'))}
