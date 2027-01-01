@@ -600,6 +600,7 @@ function p2AddTools(row,ti){var ph=el('button',null,'📷'),mc=el('button',null,
     navigator.mediaDevices.getUserMedia({audio:true}).then(function(st){chunks=[];rec=new MediaRecorder(st);rec.ondataavailable=function(e){if(e.data.size)chunks.push(e.data)};
       rec.onstop=function(){clearTimeout(tmr);st.getTracks().forEach(function(t){t.stop()});mc.textContent='🎙️';mc.style.background='none';var bl=new Blob(chunks,{type:rec.mimeType||'audio/webm'});if(bl.size<800)return;var r=new FileReader();r.onload=function(){P2.conn.send({aud:r.result});p2Media('me','aud',r.result);p2Log('[🎙️ आवाज़ संदेश भेजा]')};r.readAsDataURL(bl)};
       rec.start();mc.textContent='⏹️';mc.style.background='rgba(255,80,80,.3)';toast('🎙️ बोलिए… रोकने के लिए ⏹️ दबाएँ (1 मिनट तक)');tmr=setTimeout(function(){if(rec.state==='recording')rec.stop()},60000)}).catch(function(){alert('माइक की अनुमति दें।')})}}
+try{if(sessionStorage.getItem('qs_upd')){sessionStorage.removeItem('qs_upd');setTimeout(function(){toast('✅ ऐप अपने आप नया हो गया (v'+APP_VERSION+')')},1500)}}catch(e){}
 /* v34: menu/UI in chosen language */
 var UI={lang:'Hindi',cache:{},q:{},busy:false,t:0,D:/[\u0900-\u097F]/};
 function uiTarget(){return code()==='hi-IN'?'Hindi':lang}
@@ -1473,11 +1474,11 @@ $('cardBtn').onclick=function(){openCard(-1)};
 function cardChip(t){var w=el('div','m a'),b=el('button','chip','🎉 कार्ड बनाएँ (मुफ़्त)');b.style.borderColor='var(--gold)';b.onclick=function(){openCard(cardGuess(t))};w.appendChild(b);log.appendChild(w);scroll()}
 
 /* auto update */
-var APP_VERSION='60';
+var APP_VERSION='61';
 (function(){
   var ok=('serviceWorker' in navigator)&&/github\.io|netlify\.app|localhost|127\.0\.0\.1/.test(location.hostname),reg=null,hadCtl=!!(navigator.serviceWorker&&navigator.serviceWorker.controller),reloading=false,hard=false;
   function typing(){return !!(inp.value.trim()||busy||listening||att||document.querySelector('#panM.show input:focus,#panM.show textarea:focus,#today input:focus'))}
-  function doReload(){if(reloading)return;reloading=true;location.reload()}
+  function doReload(){if(reloading)return;reloading=true;try{sessionStorage.setItem('qs_upd','1')}catch(e){}location.reload()}
   function hardReset(){reloading=true;var p=[];try{if(navigator.serviceWorker)p.push(navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.unregister()}))}))}catch(e){}
     try{if(window.caches)p.push(caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}))}catch(e){}
     Promise.all(p).catch(function(){}).then(function(){location.replace(location.pathname+'?u='+Date.now())})}
@@ -1494,7 +1495,7 @@ var APP_VERSION='60';
     if(r.waiting&&navigator.serviceWorker.controller)banner('soft');
     r.addEventListener('updatefound',function(){var n=r.installing;if(!n)return;n.addEventListener('statechange',function(){if(n.state==='installed'&&navigator.serviceWorker.controller){if(typing())banner('soft');else n.postMessage({type:'SKIP_WAITING'})}})});
     check()}).catch(function(){checkVer()});
-  setInterval(check,30*60*1000);
+  setInterval(check,5*60*1000);document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});window.addEventListener('online',check);window.addEventListener('focus',check);
   document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')check()});
 })();
 
