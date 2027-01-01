@@ -141,6 +141,8 @@ textarea{font-size:max(16px,var(--fs,16px))!important}
 html.light{--bg:#f6f3ea;--bg2:#ffffff;--panel:#ffffff;--line:#ddd3bd;--gold:#a9761a;--gold2:#8a5a00;--ink:#1f2433;--muted:#5d6580;--me:#dde9ff;--meb:#b9cff5}
 html.light .m.u .b{color:#1f2433}html.light #rep{background:rgba(0,0,0,.05)}html.light .hello .teach{color:#7a5200}html.light .m.a .b{color:var(--ink)}
 html.light ::placeholder{color:#8a90a6}html.light .opt.on{color:#fff}
+
+.cbs{flex:0 0 auto;width:40px;height:40px;border-radius:50%;border:2px solid var(--line);padding:0;font-size:15px;color:var(--ink);background:none}.cbs.on{border:3px solid var(--gold);box-shadow:0 0 0 2px var(--bg2)}#cbPick{position:absolute;opacity:0;width:1px;height:1px}
 </style><script>try{if(localStorage.getItem('qs_theme')==='light')document.documentElement.classList.add('light')}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;700&display=swap">
@@ -195,6 +197,8 @@ html.light ::placeholder{color:#8a90a6}html.light .opt.on{color:#fff}
       <button class="opt" id="thDark">🌙 डार्क</button>
       <button class="opt" id="thLight">☀️ लाइट</button>
     </div>
+    <div style="color:var(--muted);font-size:13px;margin-top:10px">🎨 चैट स्क्रीन का रंग</div>
+    <div class="row" id="cbRow" style="flex-wrap:wrap;gap:8px"></div>
         <button class="item" id="installBtn" style="display:none;color:var(--gold2)">📲 फ़ोन में ऐप इंस्टॉल करें</button>
     <button class="item" id="newBtn">➕ नई बातचीत शुरू करें</button>
     <button class="item" id="listBtn">🗂️ पुरानी बातचीत</button>
@@ -402,6 +406,16 @@ function setTheme(t){var L=t==='light';document.documentElement.classList.toggle
   var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',L?'#f6f3ea':'#060b19')}
 $('thDark').onclick=function(){setTheme('dark')};$('thLight').onclick=function(){setTheme('light')};
 setTheme(get('qs_theme')||'dark');
+
+/* v37 chat colour */
+var CBS=[['','↺','पहले जैसा'],['#000000','','काला'],['#0f3d2e','','हरा'],['#2a1745','','बैंगनी'],['#3b1d12','','भूरा'],['#e3f2fd','','आसमानी'],['#ffe4ec','','गुलाबी'],['#fff8e1','','क्रीम']];
+function cbLight(c){var n=parseInt(c.slice(1),16),r=n>>16&255,g=n>>8&255,b=n&255;return (r*299+g*587+b*114)/1000>150}
+function setCb(c){var ch=$('chat');put('qs_cb',c||'');if(!c){ch.style.background='';ch.style.color=''}else{ch.style.background=c;ch.style.color=cbLight(c)?'#1f2433':'#eef3ff'}
+  [].forEach.call(document.querySelectorAll('.cbs'),function(b){b.classList.toggle('on',(b.dataset.c||'')===(c||'')||(b.id==='cbOwn'&&c&&!CBS.some(function(x){return x[0]===c})))})}
+(function(){var row=$('cbRow');CBS.forEach(function(x){var b=document.createElement('button');b.className='cbs';b.dataset.c=x[0];b.title=x[2];b.setAttribute('aria-label',x[2]);if(x[0])b.style.background=x[0];else b.textContent=x[1];b.onclick=function(){setCb(x[0])};row.appendChild(b)});
+  var o=document.createElement('button');o.className='cbs';o.id='cbOwn';o.title='अपनी पसंद का रंग';o.setAttribute('aria-label','अपनी पसंद का रंग');o.textContent='🎨';o.style.position='relative';
+  var pk=document.createElement('input');pk.type='color';pk.id='cbPick';pk.value=get('qs_cb')||'#224466';pk.oninput=pk.onchange=function(){o.style.background=pk.value;setCb(pk.value)};o.appendChild(pk);o.onclick=function(e){if(e.target!==pk)pk.click()};row.appendChild(o);
+  var s=get('qs_cb')||'';if(s&&!CBS.some(function(x){return x[0]===s}))o.style.background=s;setCb(s)})();
 /* v34: menu/UI in chosen language */
 var UI={lang:'Hindi',cache:{},q:{},busy:false,t:0,D:/[\u0900-\u097F]/};
 function uiTarget(){return code()==='hi-IN'?'Hindi':lang}
@@ -1274,7 +1288,7 @@ $('cardBtn').onclick=function(){openCard(-1)};
 function cardChip(t){var w=el('div','m a'),b=el('button','chip','🎉 कार्ड बनाएँ (मुफ़्त)');b.style.borderColor='var(--gold)';b.onclick=function(){openCard(cardGuess(t))};w.appendChild(b);log.appendChild(w);scroll()}
 
 /* auto update */
-var APP_VERSION='36';
+var APP_VERSION='37';
 (function(){
   var ok=('serviceWorker' in navigator)&&/github\.io|netlify\.app|localhost|127\.0\.0\.1/.test(location.hostname),reg=null,hadCtl=!!(navigator.serviceWorker&&navigator.serviceWorker.controller),reloading=false,hard=false;
   function typing(){return !!(inp.value.trim()||busy||listening||att||document.querySelector('#panM.show input:focus,#panM.show textarea:focus,#today input:focus'))}
