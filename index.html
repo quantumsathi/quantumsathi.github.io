@@ -427,10 +427,18 @@ function setCb(c){var ch=$('chat');put('qs_cb',c||'');if(!c){ch.style.background
 
 function appAsk(t){return /(ऐप|एप|एप्प|\bapps?\b|application|एप्लीकेशन|एप्लिकेशन)/i.test(t)&&/(लिंक|link|डाउनलोड|download|install|इंस्टॉल|इंस्टाल|चाहिए|bhej|भेज|dedo|दे दो|दीजिए)/i.test(t)}
 function credQ(t){var who=/(किसने बनाया|किसने बनायी|किसने बनाई|बनाने वाल|बनाया किसने|kisne banaya|kisne banai|banaya kisne|who made you|who created you|who built you|your creator|developer|डेवलपर|मालिक|owner)/i.test(t);
-  var n=0;for(var i=0;i<hist.length;i++)if(hist[i].role==='model'&&/(रणबीर|Ranbir)/.test(hist[i].text||''))n++;
-  var more=n>0&&/(वह|वो|उनका|उनकी|उनके|उन्हें|उनको|उनसे|\bwo\b|\bwoh\b|\bvo\b|unka|unki|unke|unhe|unse|\bhis\b|\bhe\b|\bhim\b|रणबीर|ranbir|ranveer|बनाने वाले)/i.test(t)&&/(कहाँ|कहां|kahan|kaha|पता|address|adress|गाँव|गांव|gaon|गाव|घर|ghar|कौन|kaun|पूरा|pura|poora|नाम|naam|name|फ़ोन|फोन|phone|नंबर|number|रहते|rehte|rahte|मिल|mil|संपर्क|contact|where|who is|live|रहता|कहा)/i.test(t);
-  if(!who&&!more)return '';if(n===0)return 'मुझे रणबीर जी ने बनाया है।';if(n===1)return 'मुझे रणबीर सिंह चौहान जी, देहरादून, उत्तराखंड ने बनाया है।';
-  return 'माफ़ कीजिए, सुरक्षा कारणों से मैं आपको आगे जानकारी नहीं दे सकती। 🙏'}
+  var n=0,addrGiven=false;for(var i=0;i<hist.length;i++)if(hist[i].role==='model'&&/(रणबीर|Ranbir)/.test(hist[i].text||'')){n++;if(/देहरादून, उत्तराखंड/.test(hist[i].text))addrGiven=true}
+  var person=who||(n>0&&(/(उनका|उनकी|उनके|उन्हें|उनको|उनसे|unka|unki|unke|unhe|unse|\bhis\b|\bhim\b|रणबीर|ranbir|ranveer|बनाने वाले)/i.test(t)||/(वह|वो|\bwo\b|\bwoh\b|\bvo\b|\bhe\b)/i.test(t)&&/(रहते|rehte|rahte|नाम|naam|name|live|कौन हैं|kaun hai)/i.test(t)));
+  if(!person)return '';
+  var secret=/(फ़ोन|फोन|phone|मोबाइल|mobile|नंबर|number|गाँव|गांव|gaon|गाव|village|घर|ghar|मोहल्ला|गली|मकान|house|pin|पिन|ईमेल|email|whatsapp|व्हाट्सएप|कहाँ मिल|मिलना|मिल सकते|abhi kahan|अभी कहाँ|location)/i;
+  var addr=/(कहाँ|कहां|kahan|kaha|पता|address|adress|रहते|rehte|rahte|रहता|जगह|शहर|city|where|from)/i;
+  var full=/(पूरा नाम|पूरा नाम|full name|pura naam|poora naam|pura nam|नाम क्या|naam kya|सरनेम|surname)/i;
+  var ref='माफ़ कीजिए, सुरक्षा कारणों से मैं आपको आगे जानकारी नहीं दे सकती। 🙏';
+  if(secret.test(t))return ref;
+  if(addr.test(t))return addrGiven?ref:'मुझे रणबीर सिंह चौहान जी, देहरादून, उत्तराखंड ने बनाया है।';
+  if(full.test(t))return 'उनका पूरा नाम रणबीर सिंह चौहान जी है।';
+  if(who)return 'मुझे रणबीर जी ने बनाया है।';
+  return ''}
 function credFix(s){return String(s).replace(/(रणबीर सिंह चौहान जी)\s*[(（][^)）]*[)）]/g,'$1, देहरादून').replace(/(Ranbir Singh Chauhan(?: ji)?)\s*\([^)]*\)/gi,'$1, Dehradun').replace(/(रणबीर सिंह चौहान जी),?\s*(उत्तराखंड, भारत|उत्तराखंड)/g,'$1, देहरादून').replace(/\s*(गाँव|गांव|ग्राम)\s*किस्तूड़,?/g,'').replace(/किस्तूड़,?\s*/g,'').replace(/\b(village\s+)?Kistu+r?d?\b,?\s*/gi,'')}
 function qsAsk(t){return /(quantum|क्वांटम|क्वान्टम|कवांटम|qs ai)/i.test(t)&&/(लिंक|link|खोल|open|भेज|bhej|शेयर|share|ऐप|app)/i.test(t)}
 function appFix(s,data){s=credFix(s);var got=false;var hs0=(data&&data.history)||[],u0='';for(var i0=hs0.length-1;i0>=0;i0--)if(hs0[i0].role!=='model'){u0=String(hs0[i0].text||'').split('\n\n(')[0];break}if(qsAsk(u0)){s=String(s).replace(/\[\[\s*APP\s*:[^\]]*\]\]/gi,'').replace(/https?:\/\/play\.google\.com\S*/g,'');if(s.indexOf('ranbir80.github.io')<0)s=s.trim()+'\nhttps://ranbir80.github.io/';return s}s=String(s).replace(/\[\[\s*APP\s*:\s*([^\]]+?)\s*\]\]/gi,function(m,n){got=true;return '\nhttps://play.google.com/store/search?q='+encodeURIComponent(n.trim())+'&c=apps'});
@@ -1349,7 +1357,7 @@ $('cardBtn').onclick=function(){openCard(-1)};
 function cardChip(t){var w=el('div','m a'),b=el('button','chip','🎉 कार्ड बनाएँ (मुफ़्त)');b.style.borderColor='var(--gold)';b.onclick=function(){openCard(cardGuess(t))};w.appendChild(b);log.appendChild(w);scroll()}
 
 /* auto update */
-var APP_VERSION='45';
+var APP_VERSION='46';
 (function(){
   var ok=('serviceWorker' in navigator)&&/github\.io|netlify\.app|localhost|127\.0\.0\.1/.test(location.hostname),reg=null,hadCtl=!!(navigator.serviceWorker&&navigator.serviceWorker.controller),reloading=false,hard=false;
   function typing(){return !!(inp.value.trim()||busy||listening||att||document.querySelector('#panM.show input:focus,#panM.show textarea:focus,#today input:focus'))}
