@@ -188,7 +188,7 @@ textarea{font-size:max(16px,var(--fs,16px))!important}
     <button class="item" id="newBtn">➕ नई बातचीत शुरू करें</button>
     <button class="item" id="listBtn">🗂️ पुरानी बातचीत</button>
     <button class="item" id="shareAllBtn">📤 पूरी बातचीत शेयर करें</button>
-    <button class="item" id="pdfBtn">📄 PDF बनाएँ</button>
+    <button class="item" id="pdfBtn">📄 PDF बनाएँ और शेयर करें</button>
     <div class="sub" style="margin-top:12px">🧰 औज़ार</div>
     <button class="item" id="todayBtn">📅 आज का दिन (मौसम)</button>
     <button class="item" id="nearBtn">📍 मेरे पास (अस्पताल, ATM...)</button>
@@ -806,18 +806,31 @@ $('shareAllBtn').onclick=function(){sheet.classList.remove('show');if(!hist.leng
   var tail='\n\n— Quantum Sathi AI से बातचीत। आप भी मुफ़्त पूछें: '+SITE,full=chatPlain()+tail;
   if(navigator.share){navigator.share({title:'Quantum Sathi AI बातचीत',text:full}).catch(function(){})}
   else{var s=chatPlain();if(s.length>3000)s=s.slice(0,3000)+' ...';window.open('https://wa.me/?text='+encodeURIComponent(s+tail),'_blank')}};
+/* v32: real PDF file + direct share */
+function qsPdfBlob(title,blocks){var W=1240,H=1754,M=90,F='"Noto Sans Devanagari","Nirmala UI","Mangal",sans-serif',pages=[],cv,c,y;
+  function np(){cv=document.createElement('canvas');cv.width=W;cv.height=H;c=cv.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,W,H);pages.push(cv);y=M;
+    c.fillStyle='#888';c.font='400 24px '+F;c.textBaseline='alphabetic';c.fillText('Quantum Sathi AI — '+SITE.replace(/\/$/,''),M,H-45);c.fillText(String(pages.length),W-M-20,H-45)}
+  function wrap(t,font,mw){c.font=font;var out=[];String(t).split('\n').forEach(function(p){if(!p.trim()){out.push('');return}var ws=p.split(' '),ln='';ws.forEach(function(w){var tt=ln?ln+' '+w:w;if(c.measureText(tt).width>mw&&ln){out.push(ln);ln=w}else ln=tt;while(c.measureText(ln).width>mw&&ln.length>1){var k=ln.length-1;while(k>1&&c.measureText(ln.slice(0,k)).width>mw)k--;out.push(ln.slice(0,k));ln=ln.slice(k)}});out.push(ln)});return out}
+  np();c.fillStyle='#111';c.font='700 44px '+F;c.fillText(title,M,y+44);y+=70;var d=new Date();c.fillStyle='#666';c.font='400 26px '+F;c.fillText(d.getDate()+'/'+(d.getMonth()+1)+'/'+d.getFullYear(),M,y+26);y+=60;
+  blocks.forEach(function(b){var bf='400 30px '+F,lh=46,lines=wrap(b.text,bf,W-2*M-40);if(b.head){if(y+110>H-100)np();c.fillStyle=b.hc||'#333';c.font='700 30px '+F;c.fillText(b.head,M,y+32);y+=48}
+    lines.forEach(function(l){if(y+lh>H-100)np();if(b.bg){c.fillStyle=b.bg;c.fillRect(M-10,y-4,W-2*M+20,lh)}c.fillStyle='#111';c.font=bf;c.fillText(l,M+10,y+32);y+=lh});y+=b.gap==null?26:b.gap});
+  function bin(s){var u=new Uint8Array(s.length);for(var i=0;i<s.length;i++)u[i]=s.charCodeAt(i)&255;return u}
+  var parts=[],off=0,xref=[],n=3+pages.length*3;function add(x){if(typeof x==='string')x=bin(x);parts.push(x);off+=x.length}
+  add('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');var kids=[];for(var i=0;i<pages.length;i++)kids.push((3+i*3)+' 0 R');
+  xref[1]=off;add('1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n');xref[2]=off;add('2 0 obj<</Type/Pages/Kids['+kids.join(' ')+']/Count '+pages.length+'>>endobj\n');
+  pages.forEach(function(p,i){var o=3+i*3,jb=atob(p.toDataURL('image/jpeg',0.82).split(',')[1]),cs='q 595 0 0 842 0 0 cm /Im0 Do Q';
+    xref[o]=off;add(o+' 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Resources<</XObject<</Im0 '+(o+1)+' 0 R>>>>/Contents '+(o+2)+' 0 R>>endobj\n');
+    xref[o+1]=off;add((o+1)+' 0 obj<</Type/XObject/Subtype/Image/Width '+W+'/Height '+H+'/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length '+jb.length+'>>stream\n');add(jb);add('\nendstream endobj\n');
+    xref[o+2]=off;add((o+2)+' 0 obj<</Length '+cs.length+'>>stream\n'+cs+'\nendstream endobj\n')});
+  var xo=off,x='xref\n0 '+n+'\n0000000000 65535 f \n';for(var j=1;j<n;j++)x+=('0000000000'+xref[j]).slice(-10)+' 00000 n \n';add(x+'trailer<</Size '+n+'/Root 1 0 R>>\nstartxref\n'+xo+'\n%%EOF');
+  return new Blob(parts,{type:'application/pdf'})}
+function qsPdfShare(blob,name,text){var file=null;try{file=new File([blob],name,{type:'application/pdf'})}catch(e){}
+  function dl(){var a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){a.remove();URL.revokeObjectURL(u)},4000);toast('📥 PDF फ़ोन में सेव हो गई (Downloads)')}
+  if(file&&navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file],title:name,text:text||''}).catch(function(e){if(e&&e.name!=='AbortError')dl()})}else dl()}
+function qsPdfRun(fn){var t=toast('⏳ PDF बन रही है...');var go=function(){try{fn()}catch(e){alert('PDF नहीं बन पाई, दोबारा कोशिश करें।')}};if(document.fonts&&document.fonts.load)document.fonts.load('30px "Noto Sans Devanagari"').then(go,go);else go()}
 $('pdfBtn').onclick=function(){sheet.classList.remove('show');if(!hist.length){alert('अभी कोई बातचीत नहीं है।');return}
-  var d=new Date(),body=hist.map(function(h){return '<div class="'+(h.role==='user'?'u':'a')+'"><b>'+(h.role==='user'?'आप':'Quantum Sathi')+':</b><br>'+(h.thumb?'<img src="'+h.thumb+'"><br>':'')+esc(String(h.text).replace(/[*][*]/g,'')).replace(/\n/g,'<br>')+'</div>'}).join('');
-  var html='<!DOCTYPE html><html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Quantum Sathi AI बातचीत</title>'+
-   '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;700&display=swap">'+
-   '<style>body{font-family:"Noto Sans Devanagari","Nirmala UI","Mangal",sans-serif;color:#111;margin:24px;line-height:1.6;font-size:15px}h1{font-size:20px;margin:0}p.s{color:#555;margin:2px 0 16px}div.u,div.a{padding:10px 12px;margin:8px 0;border-radius:10px;page-break-inside:avoid;word-wrap:break-word}div.u{background:#eef3ff}div.a{background:#f6f2e7}img{max-width:200px;border-radius:8px}.np{margin:14px 0}@media print{.np{display:none}}</style></head><body>'+
-   '<h1>Quantum Sathi AI — बातचीत</h1><p class="s">'+d.getDate()+'/'+(d.getMonth()+1)+'/'+d.getFullYear()+'</p><p class="np">प्रिंट वाली खिड़की में "Save as PDF" चुनें। <button onclick="window.print()">📄 PDF सेव करें</button></p>'+body+'<p class="s">— '+SITE+'</p>'+
-   '<script>window.onload=function(){setTimeout(function(){try{window.print()}catch(e){}},900)}<\/script></body></html>';
-  var w=null;try{w=window.open('','_blank')}catch(e){}
-  if(w){w.document.open();w.document.write(html);w.document.close();return}
-  var f=document.createElement('iframe');f.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';document.body.appendChild(f);
-  f.contentDocument.open();f.contentDocument.write(html.replace(/<script>[\s\S]*?<\/script>/,''));f.contentDocument.close();
-  setTimeout(function(){try{f.contentWindow.focus();f.contentWindow.print()}catch(e){}setTimeout(function(){f.remove()},60000)},1200)};
+  qsPdfRun(function(){var bl=hist.map(function(h){var u=h.role==='user';return {head:u?'आप:':'Quantum Sathi:',hc:u?'#1d4fb8':'#8a5a00',text:String(h.text).replace(/[*][*]/g,'')}});
+    var d=new Date();qsPdfShare(qsPdfBlob('Quantum Sathi AI — बातचीत',bl),'QuantumSathi-'+d.getDate()+'-'+(d.getMonth()+1)+'-'+d.getFullYear()+'.pdf',SITE)})};
 
 /* 4. font size */
 var FS=[14,16,18,21],FSN=['छोटे','सामान्य','बड़े','सबसे बड़े'],fsi=+(get('qs_fs')||1);if(!(fsi>=0&&fsi<FS.length))fsi=1;
@@ -992,14 +1005,7 @@ function openLetter(){var w=el('div');w.id='ltForm';
       :'(निर्देश: ऊपर दी गई जानकारी से एक पूरा, सही और औपचारिक हिंदी पत्र देवनागरी में लिखें, सही ढाँचे में: सेवा में, पद और पता, दिनांक: '+todayStr()+', विषय, संबोधन (महोदय/महोदया), मुख्य बात 2-3 छोटे अनुच्छेदों में, धन्यवाद, प्रार्थी/भवदीय, नाम, पता। सिर्फ़ पत्र लिखें, उससे पहले या बाद में कोई और बात या सलाह नहीं, ** या # जैसे चिह्न नहीं। जो जानकारी नहीं दी गई उसकी जगह [ ] खाली छोड़ें, कुछ भी अपनी ओर से न गढ़ें।)';
     panM.classList.remove('show');send(vis,{hidden:hid,letter:1})};
   panOpen('📝 अर्ज़ी/पत्र बनाओ',w)}
-function letterPdf(text){var html='<!DOCTYPE html><html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>पत्र - Quantum Sathi AI</title>'+
-  '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;700&display=swap">'+
-  '<style>body{font-family:"Noto Sans Devanagari","Nirmala UI","Mangal",sans-serif;color:#111;margin:40px;line-height:1.8;font-size:16px}.l{white-space:pre-wrap;word-wrap:break-word}.np{margin:0 0 20px;color:#555}@media print{.np{display:none}body{margin:20mm}}</style></head><body>'+
-  '<p class="np">प्रिंट वाली खिड़की में "Save as PDF" चुनें। <button onclick="window.print()">📄 PDF सेव करें</button></p><div class="l">'+esc(String(text).replace(/[*][*]/g,''))+'</div>'+
-  '<script>window.onload=function(){setTimeout(function(){try{window.print()}catch(e){}},900)}<\/script></body></html>';
-  var w=null;try{w=window.open('','_blank')}catch(e){}if(w){w.document.open();w.document.write(html);w.document.close();return true}
-  var f=document.createElement('iframe');f.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';document.body.appendChild(f);f.contentDocument.open();f.contentDocument.write(html.replace(/<script>[\s\S]*?<\/script>/,''));f.contentDocument.close();
-  setTimeout(function(){try{f.contentWindow.focus();f.contentWindow.print()}catch(e){}setTimeout(function(){f.remove()},60000)},1200);return true}
+function letterPdf(text){qsPdfRun(function(){qsPdfShare(qsPdfBlob('पत्र / अर्ज़ी',[{text:String(text).replace(/[*][*]/g,''),gap:0}]),'Patra-QuantumSathi.pdf','')});return true}
 
 /* reply action hooks: letter buttons + reminder from calendar link */
 window.v25Acts=function(w,text){var e=null;for(var i=hist.length-1;i>=0;i--)if(hist[i].role==='model'&&hist[i].text===text){e=hist[i];break}
@@ -1189,7 +1195,7 @@ $('cardBtn').onclick=function(){openCard(-1)};
 function cardChip(t){var w=el('div','m a'),b=el('button','chip','🎉 कार्ड बनाएँ (मुफ़्त)');b.style.borderColor='var(--gold)';b.onclick=function(){openCard(cardGuess(t))};w.appendChild(b);log.appendChild(w);scroll()}
 
 /* auto update */
-var APP_VERSION='31';
+var APP_VERSION='32';
 (function(){
   var ok=('serviceWorker' in navigator)&&/github\.io|netlify\.app|localhost|127\.0\.0\.1/.test(location.hostname),reg=null,hadCtl=!!(navigator.serviceWorker&&navigator.serviceWorker.controller),reloading=false,hard=false;
   function typing(){return !!(inp.value.trim()||busy||listening||att||document.querySelector('#panM.show input:focus,#panM.show textarea:focus,#today input:focus'))}
