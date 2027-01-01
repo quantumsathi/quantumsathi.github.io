@@ -237,6 +237,7 @@ html.light ::placeholder{color:#8a90a6}html.light .opt.on{color:#fff}
     <button class="item" id="guideBtn">📖 ऐप कैसे चलाएँ (गाइड)</button>
     <button class="item" id="sugBtn">💬 सुझाव दें</button>
     <button class="item" id="supBtn" style="color:var(--gold2)">📞 सहायता (Support)</button>
+    <button class="item" id="buyBtn">💳 ₹50 में 100 और सवाल</button>
     <div class="sub">🔠 अक्षर का आकार</div>
     <div class="row"><button class="opt" id="fsDn">A−</button><button class="opt" id="fsShow" disabled>सामान्य</button><button class="opt" id="fsUp">A+</button></div>
     <div class="sub">🗣️ आवाज़ की गति</div>
@@ -659,6 +660,8 @@ function openExam(tab){if(tab==='eng'){panM.classList.remove('show');send('🗣�
   var sh=el('button','item','📤 तैयारी करने वाले दोस्तों को भेजें');sh.style.cssText='margin-top:12px;color:var(--gold2)';sh.onclick=function(){var t='🎓 IAS/IPS/PCS की मुफ़्त तैयारी: रोज़ क्विज़, पाठ, करेंट अफेयर्स और इंटरव्यू अभ्यास, हिंदी में। Quantum Sathi AI खोलें: '+location.origin+'/';location.href='https://wa.me/?text='+encodeURIComponent(t)};w.appendChild(sh);
   panOpen('🎓 मुफ़्त पढ़ाई: IAS, PCS, सरकारी नौकरी',w);if(tab==='pick'){try{toast('✅ '+examName()+' चुनी गई')}catch(e){}setTimeout(function(){var e=$('examPicked');if(e&&e.scrollIntoView)e.scrollIntoView({block:'start',behavior:'smooth'})},80)}}
 $('examBtn').onclick=function(){openExam()};
+$('buyBtn').onclick=function(){try{closeSheet()}catch(e){}openBuy()};
+if(/[?&]buy=1/.test(location.search))setTimeout(function(){try{openBuy()}catch(e){}},900);
 
 
 /* v69: back button + phone back */
@@ -1543,7 +1546,7 @@ $('cardBtn').onclick=function(){openCard(-1)};
 function cardChip(t){var w=el('div','m a'),b=el('button','chip','🎉 कार्ड बनाएँ (मुफ़्त)');b.style.borderColor='var(--gold)';b.onclick=function(){openCard(cardGuess(t))};w.appendChild(b);log.appendChild(w);scroll()}
 
 /* auto update */
-var APP_VERSION='72';
+var APP_VERSION='73';
 (function(){
   var ok=('serviceWorker' in navigator)&&/github\.io|netlify\.app|localhost|127\.0\.0\.1/.test(location.hostname),reg=null,hadCtl=!!(navigator.serviceWorker&&navigator.serviceWorker.controller),reloading=false,hard=false;
   function typing(){return !!(inp.value.trim()||busy||listening||att||document.querySelector('#panM.show input:focus,#panM.show textarea:focus,#today input:focus'))}
