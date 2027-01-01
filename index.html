@@ -548,7 +548,8 @@ $('p2Btn').onclick=function(){var w=el('div');w.style.lineHeight='1.6';
     call('ask',{history:[{role:'user',text:'TASK: Rewrite this chat message to sound nicer and clearer, same language and meaning, short, add 1 fitting emoji. Reply with ONLY the rewritten message.\n'+t}],lang:lang,voice:'female',memory:''},function(r){ai.disabled=false;ai.textContent='✨';if(r&&r.ok&&r.text)ti.value=String(r.text).trim().replace(/^["“]|["”]$/g,'')},function(){ai.disabled=false;ai.textContent='✨'})};
   mk.onclick=function(){saveName();p2End(true);var code=String(Math.floor(100000+Math.random()*900000));st.textContent='⏳ कोड बन रहा है...';
     p2Load(function(){P2.peer=new Peer('qsai-'+code);P2.peer.on('open',function(){st.textContent='🔢 आपका कोड: '+code+' — दोस्त को भेजें, उसके जुड़ने का इंतज़ार...';chatMode();p2Msg('sys','दोस्त के जुड़ने का इंतज़ार है। कोड: '+code);
-      if(navigator.share)navigator.share({text:'Quantum Sathi पर मुझसे गुप्त बातचीत करें 🔐\nऐप खोलें: https://ranbir80.github.io/\n☰ मेनू → 🔐 गुप्त बातचीत → कोड डालें: '+code}).catch(function(){})});
+      var inv='🔐 Quantum Sathi पर मुझसे गुप्त बातचीत करें'+(P2.name?' ('+P2.name+')':'')+'\n👇 यह लिंक दबाएँ, अपने आप जुड़ जाएँगे:\nhttps://ranbir80.github.io/?g='+code+'\n\nकोड: '+code;
+      var sh=el('button','item','📤 कोड और ऐप का लिंक WhatsApp पर भेजें');sh.style.color='var(--gold2)';sh.onclick=function(){if(navigator.share)navigator.share({text:inv}).catch(function(){});else location.href='https://wa.me/?text='+encodeURIComponent(inv)};st.parentNode.insertBefore(sh,st.nextSibling);sh.onclick()});
       P2.peer.on('connection',function(c){if(P2.conn&&P2.conn.open){c.close();return}p2Wire(c);st.textContent='🔐 गुप्त बातचीत चालू'});
       P2.peer.on('error',function(e){st.textContent='⚠️ दिक्कत: '+(e&&e.type==='unavailable-id'?'कोड पहले से इस्तेमाल में है, फिर बनाएँ':'नेटवर्क से नहीं जुड़ पाया')})})};
   jn.onclick=function(){saveName();var code=cd.value.replace(/\D/g,'');if(code.length!==6){alert('6 अंकों का कोड डालें।');return}p2End(true);st.textContent='⏳ जुड़ रहे हैं...';
@@ -559,6 +560,8 @@ $('p2Btn').onclick=function(){var w=el('div');w.style.lineHeight='1.6';
   [nm,cd,mk,jn,st,P2.box,row,end].forEach(function(x){w.appendChild(x)});
   var sf=el('p',null,'⚠️ कोड सिर्फ़ जान-पहचान वालों को दें। कोई गलत बात करे तो तुरंत बंद करें। OTP/PIN/पैसे की बात कभी न करें।');sf.style.cssText='font-size:12px;color:var(--muted)';w.appendChild(sf);
   panOpen('🔐 गुप्त बातचीत (ट्रायल)',w);if(P2.conn&&P2.conn.open){chatMode();p2Msg('sys','बातचीत चालू है')}};
+
+(function(){try{var g=(location.search.match(/[?&]g=(\d{6})/)||[])[1];if(!g)return;history.replaceState(null,'',location.pathname);setTimeout(function(){$('p2Btn').onclick();var ins=$('panB').querySelectorAll('input');if(ins[1]){ins[1].value=g;var bs=$('panB').querySelectorAll('button.item');for(var i=0;i<bs.length;i++)if(/कोड से जुड़ें/.test(bs[i].textContent)){bs[i].click();break}}},1200)}catch(e){}})();
 /* v34: menu/UI in chosen language */
 var UI={lang:'Hindi',cache:{},q:{},busy:false,t:0,D:/[\u0900-\u097F]/};
 function uiTarget(){return code()==='hi-IN'?'Hindi':lang}
@@ -1431,7 +1434,7 @@ $('cardBtn').onclick=function(){openCard(-1)};
 function cardChip(t){var w=el('div','m a'),b=el('button','chip','🎉 कार्ड बनाएँ (मुफ़्त)');b.style.borderColor='var(--gold)';b.onclick=function(){openCard(cardGuess(t))};w.appendChild(b);log.appendChild(w);scroll()}
 
 /* auto update */
-var APP_VERSION='52';
+var APP_VERSION='53';
 (function(){
   var ok=('serviceWorker' in navigator)&&/github\.io|netlify\.app|localhost|127\.0\.0\.1/.test(location.hostname),reg=null,hadCtl=!!(navigator.serviceWorker&&navigator.serviceWorker.controller),reloading=false,hard=false;
   function typing(){return !!(inp.value.trim()||busy||listening||att||document.querySelector('#panM.show input:focus,#panM.show textarea:focus,#today input:focus'))}
