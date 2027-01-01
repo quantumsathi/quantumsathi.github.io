@@ -156,6 +156,7 @@ html.light ::placeholder{color:#8a90a6}html.light .opt.on{color:#fff}
   <img src="/logo-512.jpg" alt="">
   <div class="brand">Quantum Sathi <span>AI</span></div>
   <select id="lang" aria-label="भाषा"></select>
+  <button class="menuBtn" id="backBtn" aria-label="वापस" style="display:none;padding:6px 10px">← वापस</button>
   <button class="menuBtn" id="menuBtn" aria-label="मेनू">☰ मेनू</button>
 </div>
 
@@ -578,7 +579,7 @@ $('p2Btn').onclick=function(){var w=el('div');w.style.lineHeight='1.6';
 /* v60: invite, guide, daily thought, p2 media */
 $('invBtn').onclick=function(){var t='🤖 Quantum Sathi AI — हमारा अपना मुफ़्त AI साथी!\n✅ हर सवाल का जवाब आपकी भाषा में\n✅ 🔐 मुफ़्त गुप्त बातचीत, बंद करते ही मिट जाती है\n✅ फ़ोटो पढ़ना, सरकारी योजना, पढ़ाई, कार्ड और बहुत कुछ\n👇 अभी खोलें:\nhttps://ranbir80.github.io/';if(navigator.share)navigator.share({text:t}).catch(function(){});else location.href='https://wa.me/?text='+encodeURIComponent(t)};
 var GUIDE=[['👋','Quantum Sathi में आपका स्वागत है!','नीचे बॉक्स में अपना सवाल लिखें और ➤ दबाएँ। आपकी भाषा में जवाब मिलेगा।'],['🎤','बोलकर पूछें','🎤 दबाकर बोलिए। 🔊 सुनें दबाने पर जवाब बोलकर सुनाया जाएगा।'],['➕','फ़ोटो और फ़ाइल','+ दबाकर फ़ोटो या PDF भेजें, Quantum Sathi उसे पढ़कर समझा देगी।'],['☰','मेनू में सब कुछ','ऊपर ☰ मेनू में 🔐 गुप्त बातचीत, कार्ड, अर्ज़ी, सरकारी योजना, कैलकुलेटर और बहुत कुछ है।']];
-function showGuide(){var i=0,o=el('div');o.style.cssText='position:fixed;inset:0;z-index:150;background:rgba(0,0,0,.75);display:flex;align-items:center;justify-content:center;padding:20px';
+function showGuide(){var i=0,o=el('div');o.className='qsGuide';o.style.cssText='position:fixed;inset:0;z-index:150;background:rgba(0,0,0,.75);display:flex;align-items:center;justify-content:center;padding:20px';
   var bx=el('div');bx.style.cssText='background:var(--panel);border:1px solid var(--gold);border-radius:18px;padding:22px;max-width:360px;width:100%;text-align:center;line-height:1.6';o.appendChild(bx);
   function draw(){var g=GUIDE[i];bx.innerHTML='';var ic=el('div',null,g[0]);ic.style.fontSize='46px';bx.appendChild(ic);var t=el('div',null,g[1]);t.style.cssText='font-size:19px;font-weight:700;color:var(--gold2);margin:6px 0';bx.appendChild(t);bx.appendChild(el('p',null,g[2]));
     var dots=el('div',null,GUIDE.map(function(_,k){return k===i?'●':'○'}).join(' '));dots.style.cssText='color:var(--gold2);margin:8px 0';bx.appendChild(dots);
@@ -622,6 +623,15 @@ function openNews(topic){var T=[['top','🇮🇳 देश'],['uk','🏔️ उ�
   T.forEach(function(x){var b=el('button',null,x[1]);b.dataset.t=x[0];b.style.cssText='padding:6px 10px;border-radius:14px;border:1px solid var(--gold);font-size:13px';b.onclick=function(){load(x[0])};tr.appendChild(b)});
   w.appendChild(tr);w.appendChild(list);panOpen('📰 आज की खबरें',w);load(topic||'top')}
 $('newsBtn').onclick=function(){openNews('top')};
+
+/* v69: back button + phone back */
+function qsOpenLayer(){var o=document.querySelectorAll('.modal.show, .sheet.show');if(o.length)return o[o.length-1];var ed=$('ed');if(ed&&ed.style.display==='flex')return ed;var go=document.querySelector('.qsGuide');if(go)return go;return null}
+function qsBack(){var L=qsOpenLayer();if(L){if(L.id==='ed')L.style.display='none';else if(L.classList.contains('qsGuide')){L.remove();put('qs_guided','1')}else L.classList.remove('show');qsBackUI();return true}
+  if(hist.length){$('newBtn').onclick();qsBackUI();return true}return false}
+function qsBackUI(){var b=$('backBtn');if(b)b.style.display=(hist.length||qsOpenLayer())?'inline-block':'none'}
+$('backBtn').onclick=function(){qsBack()};
+try{history.pushState({qs:1},'');window.addEventListener('popstate',function(){if(qsBack()){history.pushState({qs:1},'')}else{history.back()}})}catch(e){}
+setInterval(qsBackUI,700);
 /* v34: menu/UI in chosen language */
 var UI={lang:'Hindi',cache:{},q:{},busy:false,t:0,D:/[\u0900-\u097F]/};
 function uiTarget(){return code()==='hi-IN'?'Hindi':lang}
@@ -1495,7 +1505,7 @@ $('cardBtn').onclick=function(){openCard(-1)};
 function cardChip(t){var w=el('div','m a'),b=el('button','chip','🎉 कार्ड बनाएँ (मुफ़्त)');b.style.borderColor='var(--gold)';b.onclick=function(){openCard(cardGuess(t))};w.appendChild(b);log.appendChild(w);scroll()}
 
 /* auto update */
-var APP_VERSION='68';
+var APP_VERSION='69';
 (function(){
   var ok=('serviceWorker' in navigator)&&/github\.io|netlify\.app|localhost|127\.0\.0\.1/.test(location.hostname),reg=null,hadCtl=!!(navigator.serviceWorker&&navigator.serviceWorker.controller),reloading=false,hard=false;
   function typing(){return !!(inp.value.trim()||busy||listening||att||document.querySelector('#panM.show input:focus,#panM.show textarea:focus,#today input:focus'))}
